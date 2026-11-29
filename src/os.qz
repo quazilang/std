@@ -438,8 +438,6 @@ pub fn set_env(name: str, value: str) Result[bool, EnvError] {
             // Keep the runtime's copy (std.process child environments) current.
             if (error == 0) { linux_change_env(name, value, false); }
         }
-        // Other targets (macOS) have no environment backend yet: ENOSYS.
-        @cfg(target_os = "macos") { error = 38; }
         core.free(name_text); core.free(value_text);
         if (error != 0) { ret Err(EnvError.Native(error)); }
     }
@@ -465,7 +463,6 @@ pub fn remove_env(name: str) Result[bool, EnvError] {
             error = -netbsd.unsetenv(name_text);
             if (error == 0) { linux_change_env(name, "", true); }
         }
-        @cfg(target_os = "macos") { error = 38; }
         core.free(name_text);
         if (error != 0) { ret Err(EnvError.Native(error)); }
     }

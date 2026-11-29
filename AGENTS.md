@@ -7,7 +7,7 @@ The root `src/mod.qz` gateway exposes modules with `pub import`. Quazi paths use
 
 - C aliases describe the x86-64 SysV and Win64 data models while fixed-width
   Quazi types retain their usual meanings. `c_long`/`c_ulong` use `@cfg` because
-  Windows is LLP64 and Linux/macOS are LP64.
+  Windows is LLP64 and Linux/NetBSD are LP64.
 - `c_float` and `c_double`, including aliases in `@repr(C)` fields and by-value
   aggregates, are lowered by portable QZI ABI metadata and classified separately
   by the SysV and Win64 backends.

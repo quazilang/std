@@ -38,12 +38,6 @@ pub type c_ulong = u64;
 // The C type `unsigned long (see `c_long`)`.
 @cfg(target_os="netbsd")
 pub type c_ulong = u64;
-// The C type `long (64-bit on Linux/NetBSD x86_64; Windows `long` is 32-bit, use `c_int`)`.
-@cfg(target_os="macos")
-pub type c_long = i64;
-// The C type `unsigned long (see `c_long`)`.
-@cfg(target_os="macos")
-pub type c_ulong = u64;
 // The C type `long long`.
 pub type c_long_long = i64;
 // The C type `unsigned long long`.
