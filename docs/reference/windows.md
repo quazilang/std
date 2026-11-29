@@ -64,7 +64,7 @@ n_written: pointer to DWORD output (bytes written); overlapped: pointer to OVERL
 ### `read_file`
 
 ```quazi
-pub fn read_file(file: usize, buf: str, n_to_read: u32, n_read: *u32, overlapped: *u8) i32
+pub fn read_file(file: usize, buf: *u8, n_to_read: u32, n_read: *u32, overlapped: *u8) i32
 ```
 
 n_read: pointer to DWORD output (bytes read); overlapped: pointer to OVERLAPPED or null
@@ -80,7 +80,7 @@ n_written: pointer to DWORD output; reserved: must be null
 ### `read_console_a`
 
 ```quazi
-pub fn read_console_a(console: usize, buf: str, n_chars: u32, n_read: *u32, reserved: *u8) i32
+pub fn read_console_a(console: usize, buf: *u8, n_chars: u32, n_read: *u32, reserved: *u8) i32
 ```
 
 n_read: pointer to DWORD output; reserved: must be null
@@ -237,7 +237,7 @@ The Win32 function `RemoveDirectoryA` (see its Microsoft documentation).
 ### `get_current_directory_a`
 
 ```quazi
-pub fn get_current_directory_a(buf_len: u32, buf: str) u32
+pub fn get_current_directory_a(buf_len: u32, buf: *u8) u32
 ```
 
 The Win32 function `GetCurrentDirectoryA` (see its Microsoft documentation).
@@ -277,7 +277,7 @@ The Win32 function `FindClose` (see its Microsoft documentation).
 ### `get_temp_path_a`
 
 ```quazi
-pub fn get_temp_path_a(buf_len: u32, buf: str) u32
+pub fn get_temp_path_a(buf_len: u32, buf: *u8) u32
 ```
 
 The Win32 function `GetTempPathA` (see its Microsoft documentation).
@@ -774,7 +774,7 @@ The Win32 function `SetLastError` (see its Microsoft documentation).
 ### `format_message_a`
 
 ```quazi
-pub fn format_message_a(flags: u32, source: *u8, msg_id: u32, lang: u32, buf: str, size: u32, args: *u8) u32
+pub fn format_message_a(flags: u32, source: *u8, msg_id: u32, lang: u32, buf: *u8, size: u32, args: *u8) u32
 ```
 
 source: module handle (when FORMAT_MESSAGE_FROM_HMODULE) or null
@@ -824,7 +824,7 @@ The Win32 function `GetModuleHandleA` (see its Microsoft documentation).
 ### `get_module_file_name_a`
 
 ```quazi
-pub fn get_module_file_name_a(module: usize, buf: str, size: u32) u32
+pub fn get_module_file_name_a(module: usize, buf: *u8, size: u32) u32
 ```
 
 The Win32 function `GetModuleFileNameA` (see its Microsoft documentation).
@@ -832,7 +832,7 @@ The Win32 function `GetModuleFileNameA` (see its Microsoft documentation).
 ### `get_environment_variable_a`
 
 ```quazi
-pub fn get_environment_variable_a(name: str, buf: str, size: u32) u32
+pub fn get_environment_variable_a(name: str, buf: *u8, size: u32) u32
 ```
 
 The Win32 function `GetEnvironmentVariableA` (see its Microsoft documentation).
@@ -1111,7 +1111,7 @@ stat: pointer to MEMORYSTATUSEX struct output (must set dwLength first)
 ### `get_computer_name_a`
 
 ```quazi
-pub fn get_computer_name_a(buf: str, size: *u32) i32
+pub fn get_computer_name_a(buf: *u8, size: *u32) i32
 ```
 
 The Win32 function `GetComputerNameA` (see its Microsoft documentation).
@@ -1119,7 +1119,7 @@ The Win32 function `GetComputerNameA` (see its Microsoft documentation).
 ### `get_user_name_a`
 
 ```quazi
-pub fn get_user_name_a(buf: str, size: *u32) i32
+pub fn get_user_name_a(buf: *u8, size: *u32) i32
 ```
 
 The Win32 function `GetUserNameA` (see its Microsoft documentation).
@@ -1231,7 +1231,7 @@ to: pointer to destination sockaddr
 ### `recvfrom`
 
 ```quazi
-pub fn recvfrom(s: usize, buf: str, len: i32, flags: i32, from: *u8, fromlen: *i32) i32
+pub fn recvfrom(s: usize, buf: *u8, len: i32, flags: i32, from: *u8, fromlen: *i32) i32
 ```
 
 from: pointer to sockaddr output; fromlen: pointer to i32 (in/out)
@@ -1319,7 +1319,7 @@ dst: pointer to in_addr or in6_addr output
 ### `inet_ntop`
 
 ```quazi
-pub fn inet_ntop(af: i32, src: *u8, dst: str, size: usize) str
+pub fn inet_ntop(af: i32, src: *u8, dst: *u8, size: usize) str
 ```
 
 src: pointer to in_addr or in6_addr input

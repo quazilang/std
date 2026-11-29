@@ -22,12 +22,12 @@ import std.math;
 import std.core;
 
 unsafe fn from_bits(cell: *u8, bits: u64) f64 {
-    *(cell as *u64) = bits;
+    *(cell as *u64!) = bits;
     ret *(cell as *f64);
 }
 
 unsafe fn to_bits(cell: *u8, value: f64) u64 {
-    *(cell as *f64) = value;
+    *(cell as *f64!) = value;
     ret *(cell as *u64);
 }
 

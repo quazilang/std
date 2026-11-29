@@ -103,7 +103,7 @@ whence: SEEK_SET=0, SEEK_CUR=1, SEEK_END=2
 ### `pread64`
 
 ```quazi
-pub fn pread64(fd: i32, buf: str, count: usize, offset: i64) isize
+pub fn pread64(fd: i32, buf: *u8, count: usize, offset: i64) isize
 ```
 
 pread64 / pwrite64 — positional read/write (no seek side effect)
@@ -272,7 +272,7 @@ The Linux `getdents64` system call; returns a negative errno on failure.
 ### `getcwd`
 
 ```quazi
-pub fn getcwd(buf: str, size: usize) isize
+pub fn getcwd(buf: *u8, size: usize) isize
 ```
 
 The Linux `getcwd` system call; returns a negative errno on failure.
@@ -392,7 +392,7 @@ The Linux `symlinkat` system call; returns a negative errno on failure.
 ### `readlink`
 
 ```quazi
-pub fn readlink(path: str, buf: str, bufsiz: usize) isize
+pub fn readlink(path: str, buf: *u8, bufsiz: usize) isize
 ```
 
 The Linux `readlink` system call; returns a negative errno on failure.
@@ -400,7 +400,7 @@ The Linux `readlink` system call; returns a negative errno on failure.
 ### `readlinkat`
 
 ```quazi
-pub fn readlinkat(dirfd: i32, path: str, buf: str, bufsiz: usize) isize
+pub fn readlinkat(dirfd: i32, path: str, buf: *u8, bufsiz: usize) isize
 ```
 
 The Linux `readlinkat` system call; returns a negative errno on failure.
@@ -675,7 +675,7 @@ memfd_create — anonymous file in memory
 ### `getrandom`
 
 ```quazi
-pub fn getrandom(buf: str, buflen: usize, flags: u32) isize
+pub fn getrandom(buf: *u8, buflen: usize, flags: u32) isize
 ```
 
 getrandom — kernel CSPRNG; buf is a write buffer
@@ -1465,7 +1465,7 @@ new_limit/old_limit: pointer to struct rlimit64 (or null)
 ### `syslog`
 
 ```quazi
-pub fn syslog(stype: i32, buf: str, len: i32) i32
+pub fn syslog(stype: i32, buf: *u8, len: i32) i32
 ```
 
 The Linux `syslog` system call; returns a negative errno on failure.

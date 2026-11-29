@@ -273,8 +273,8 @@ the stored byte length and rejects embedded NUL bytes.
 pub fn from_unchecked(text: str) CString
 ```
 
-Legacy str has no stored byte length, so embedded NUL cannot be detected.
-Keep this constructor explicit and unsafe rather than claiming it is checked.
+Copies `text` without looking for embedded NUL bytes: a C reader of the
+copy stops at the first one. `try_from_str` is the checked constructor.
 
 ### `CString.as_ptr`
 

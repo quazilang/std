@@ -92,7 +92,7 @@ pub fn current_dir() Result[Path, FsError] {
         var retry: bool = false;
         @cfg(target_os = "linux") {
             var result: isize = 0;
-            unsafe { result = linux.getcwd(core.str_from_ptr(buffer), capacity); }
+            unsafe { result = linux.getcwd(buffer, capacity); }
             // ERANGE: the path is longer than the buffer.
             if (result == -34) { retry = true; } else if (result < 0) {
                 unsafe { core.free(buffer); }
@@ -101,7 +101,7 @@ pub fn current_dir() Result[Path, FsError] {
         }
         @cfg(target_os = "netbsd") {
             var result: isize = 0;
-            unsafe { result = netbsd.getcwd(core.str_from_ptr(buffer), capacity); }
+            unsafe { result = netbsd.getcwd(buffer, capacity); }
             if (result == -34) { retry = true; } else if (result < 0) {
                 unsafe { core.free(buffer); }
                 ret Err(fs_error(result as i32));
@@ -1260,7 +1260,7 @@ pub fn canonicalize(path: str) Result[Path, FsError] {
         var length: isize = 0;
         unsafe {
             core.memset(buffer, 0, 4097);
-            length = linux.readlink(link.as_str(), core.str_from_ptr(buffer), 4096);
+            length = linux.readlink(link.as_str(), buffer, 4096);
             linux.close(fd);
         }
         if (length <= 0) {

@@ -23,7 +23,7 @@ C string pointers. Arrays are never freed, so it stays readable.
 ### `cwd`
 
 ```quazi
-pub fn cwd(buf: str, size: usize) isize
+pub fn cwd(buf: *u8, size: usize) isize
 ```
 
 Fill buf with the current working directory path (null-terminated).

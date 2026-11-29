@@ -43,7 +43,7 @@ pub unsafe fn write_file(file: usize, buf: str, n_to_write: u32, n_written: *u32
 
 // n_read: pointer to DWORD output (bytes read); overlapped: pointer to OVERLAPPED or null
 @api("ReadFile")
-pub unsafe fn read_file(file: usize, buf: str, n_to_read: u32, n_read: *u32, overlapped: *u8) i32;
+pub unsafe fn read_file(file: usize, buf: *u8, n_to_read: u32, n_read: *u32, overlapped: *u8) i32;
 
 // n_written: pointer to DWORD output; reserved: must be null
 @api("WriteConsoleA")
@@ -51,7 +51,7 @@ pub unsafe fn write_console_a(console: usize, buf: str, n_chars: u32, n_written:
 
 // n_read: pointer to DWORD output; reserved: must be null
 @api("ReadConsoleA")
-pub unsafe fn read_console_a(console: usize, buf: str, n_chars: u32, n_read: *u32, reserved: *u8) i32;
+pub unsafe fn read_console_a(console: usize, buf: *u8, n_chars: u32, n_read: *u32, reserved: *u8) i32;
 
 // The Win32 function `FlushFileBuffers` (see its Microsoft documentation).
 @api("FlushFileBuffers")
@@ -134,7 +134,7 @@ pub fn remove_directory_a(path: str) i32;
 
 // The Win32 function `GetCurrentDirectoryA` (see its Microsoft documentation).
 @api("GetCurrentDirectoryA")
-pub fn get_current_directory_a(buf_len: u32, buf: str) u32;
+pub fn get_current_directory_a(buf_len: u32, buf: *u8) u32;
 
 // The Win32 function `SetCurrentDirectoryA` (see its Microsoft documentation).
 @api("SetCurrentDirectoryA")
@@ -154,7 +154,7 @@ pub fn find_close(handle: usize) i32;
 
 // The Win32 function `GetTempPathA` (see its Microsoft documentation).
 @api("GetTempPathA")
-pub fn get_temp_path_a(buf_len: u32, buf: str) u32;
+pub fn get_temp_path_a(buf_len: u32, buf: *u8) u32;
 
 // The Win32 function `GetTempFileNameA` (see its Microsoft documentation).
 @api("GetTempFileNameA")
@@ -419,7 +419,7 @@ pub fn set_last_error(err: u32) void;
 // args: pointer to va_list or array of insert strings (or null with IGNORE_INSERTS)
 // flags: FORMAT_MESSAGE_FROM_SYSTEM=0x1000, FORMAT_MESSAGE_IGNORE_INSERTS=0x200
 @api("FormatMessageA")
-pub unsafe fn format_message_a(flags: u32, source: *u8, msg_id: u32, lang: u32, buf: str, size: u32, args: *u8) u32;
+pub unsafe fn format_message_a(flags: u32, source: *u8, msg_id: u32, lang: u32, buf: *u8, size: u32, args: *u8) u32;
 
 // ── Library ──────────────────────────────────────────────────────────────────
 
@@ -445,13 +445,13 @@ pub fn get_module_handle_a(name: str) usize;
 
 // The Win32 function `GetModuleFileNameA` (see its Microsoft documentation).
 @api("GetModuleFileNameA")
-pub fn get_module_file_name_a(module: usize, buf: str, size: u32) u32;
+pub fn get_module_file_name_a(module: usize, buf: *u8, size: u32) u32;
 
 // ── Environment & Command Line ────────────────────────────────────────────────
 
 // The Win32 function `GetEnvironmentVariableA` (see its Microsoft documentation).
 @api("GetEnvironmentVariableA")
-pub fn get_environment_variable_a(name: str, buf: str, size: u32) u32;
+pub fn get_environment_variable_a(name: str, buf: *u8, size: u32) u32;
 
 // The Win32 function `SetEnvironmentVariableA` (see its Microsoft documentation).
 @api("SetEnvironmentVariableA")
@@ -604,11 +604,11 @@ pub unsafe fn global_memory_status_ex(stat: *u8) i32;
 
 // The Win32 function `GetComputerNameA` (see its Microsoft documentation).
 @api("GetComputerNameA")
-pub unsafe fn get_computer_name_a(buf: str, size: *u32) i32;
+pub unsafe fn get_computer_name_a(buf: *u8, size: *u32) i32;
 
 // The Win32 function `GetUserNameA` (see its Microsoft documentation).
 @api("GetUserNameA")
-pub unsafe fn get_user_name_a(buf: str, size: *u32) i32;
+pub unsafe fn get_user_name_a(buf: *u8, size: *u32) i32;
 
 // os_ver: pointer to OSVERSIONINFOEXA struct output (set dwOSVersionInfoSize first)
 @api("GetVersionExA")
@@ -668,7 +668,7 @@ pub unsafe fn sendto(s: usize, buf: str, len: i32, flags: i32, to: *u8, tolen: i
 
 // from: pointer to sockaddr output; fromlen: pointer to i32 (in/out)
 @api("recvfrom")
-pub unsafe fn recvfrom(s: usize, buf: str, len: i32, flags: i32, from: *u8, fromlen: *i32) i32;
+pub unsafe fn recvfrom(s: usize, buf: *u8, len: i32, flags: i32, from: *u8, fromlen: *i32) i32;
 
 // optval: pointer to option value buffer
 @api("setsockopt")
@@ -712,7 +712,7 @@ pub unsafe fn inet_pton(af: i32, src: str, dst: *u8) i32;
 
 // src: pointer to in_addr or in6_addr input
 @api("inet_ntop")
-pub unsafe fn inet_ntop(af: i32, src: *u8, dst: str, size: usize) str;
+pub unsafe fn inet_ntop(af: i32, src: *u8, dst: *u8, size: usize) str;
 
 // htons / ntohs — byte order conversion (no pointers)
 @api("htons")

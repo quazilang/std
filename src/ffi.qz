@@ -158,10 +158,10 @@ impl CString {
         ret Ok(CString { ptr: raw, len: length });
     }
 
-    // Legacy str has no stored byte length, so embedded NUL cannot be detected.
-    // Keep this constructor explicit and unsafe rather than claiming it is checked.
+    // Copies `text` without looking for embedded NUL bytes: a C reader of the
+    // copy stops at the first one. `try_from_str` is the checked constructor.
     pub unsafe fn from_unchecked(text: str) CString {
-        var length: usize = core.strlen(text);
+        var length: usize = text.bytes_len();
         var raw: *u8! = 0;
         raw = core.malloc(length + 1);
         if (raw == 0) { panic("CString.from_unchecked: out of memory"); }

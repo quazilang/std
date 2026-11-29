@@ -60,7 +60,7 @@ pub fn lseek(fd: i32, offset: i64, whence: i32) i64;
 
 // pread64 / pwrite64 — positional read/write (no seek side effect)
 @syscall("pread64")
-pub unsafe fn pread64(fd: i32, buf: str, count: usize, offset: i64) isize;
+pub unsafe fn pread64(fd: i32, buf: *u8, count: usize, offset: i64) isize;
 
 // The Linux `pwrite64` system call; returns a negative errno on failure.
 @syscall("pwrite64")
@@ -145,7 +145,7 @@ pub unsafe fn getdents64(fd: i32, dirp: *u8, count: usize) isize;
 
 // The Linux `getcwd` system call; returns a negative errno on failure.
 @syscall("getcwd")
-pub unsafe fn getcwd(buf: str, size: usize) isize;
+pub unsafe fn getcwd(buf: *u8, size: usize) isize;
 
 // The Linux `chdir` system call; returns a negative errno on failure.
 @syscall("chdir")
@@ -205,11 +205,11 @@ pub fn symlinkat(target: str, newdirfd: i32, linkpath: str) i32;
 
 // The Linux `readlink` system call; returns a negative errno on failure.
 @syscall("readlink")
-pub fn readlink(path: str, buf: str, bufsiz: usize) isize;
+pub fn readlink(path: str, buf: *u8, bufsiz: usize) isize;
 
 // The Linux `readlinkat` system call; returns a negative errno on failure.
 @syscall("readlinkat")
-pub fn readlinkat(dirfd: i32, path: str, buf: str, bufsiz: usize) isize;
+pub fn readlinkat(dirfd: i32, path: str, buf: *u8, bufsiz: usize) isize;
 
 // The Linux `chmod` system call; returns a negative errno on failure.
 @syscall("chmod")
@@ -350,7 +350,7 @@ pub fn memfd_create(name: str, flags: u32) i32;
 
 // getrandom — kernel CSPRNG; buf is a write buffer
 @syscall("getrandom")
-pub unsafe fn getrandom(buf: str, buflen: usize, flags: u32) isize;
+pub unsafe fn getrandom(buf: *u8, buflen: usize, flags: u32) isize;
 
 // ── Process ──────────────────────────────────────────────────────────────────
 
@@ -762,7 +762,7 @@ pub unsafe fn prlimit64(pid: i32, resource: i32, new_limit: *u8, old_limit: *u8)
 
 // The Linux `syslog` system call; returns a negative errno on failure.
 @syscall("syslog")
-pub unsafe fn syslog(stype: i32, buf: str, len: i32) i32;
+pub unsafe fn syslog(stype: i32, buf: *u8, len: i32) i32;
 
 // The Linux `sethostname` system call; returns a negative errno on failure.
 @syscall("sethostname")

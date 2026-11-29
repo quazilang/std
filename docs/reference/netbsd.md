@@ -142,7 +142,7 @@ Linux system call of the same name.
 ### `getcwd`
 
 ```quazi
-pub fn getcwd(buf: str, size: usize) isize
+pub fn getcwd(buf: *u8, size: usize) isize
 ```
 
 NetBSD libc `getcwd`, returning a negative errno on failure like the

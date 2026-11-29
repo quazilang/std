@@ -16,7 +16,7 @@ pub unsafe fn linux_environment() *u8 {
 // Fill buf with the current working directory path (null-terminated).
 // Returns number of bytes written (including null) or negative on error.
 // buf must be at least size bytes long.
-pub unsafe fn cwd(buf: str, size: usize) isize {
+pub unsafe fn cwd(buf: *u8, size: usize) isize {
     @cfg(target_os = "linux") { ret linux.getcwd(buf, size); }
     @cfg(target_os = "netbsd") { ret netbsd.getcwd(buf, size); }
     ret -1;
@@ -130,9 +130,11 @@ fn identities_and_signals_answer_on_unix() void {
         if (kill(pid, 0) != 0) { panic("kill(self, 0) failed"); }
         const previous: u32 = umask(18);
         if (umask(previous) != 18) { panic("umask did not round-trip"); }
-        var buffer = String.from("................................................................................................................................................................................................................................................................");
+        var buffer: *u8 = 0;
+        unsafe { buffer = core.malloc(4096); }
+        if (buffer == 0) { panic("allocation failed"); }
         var written: isize = 0;
-        unsafe { written = cwd(buffer.as_str(), 256); }
+        unsafe { written = cwd(buffer, 4096); core.free(buffer); }
         if (written <= 0) { panic("cwd failed"); }
     }
 }
