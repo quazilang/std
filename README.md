@@ -65,7 +65,15 @@ description in the generated [API reference](docs/reference/README.md)
 - `process`: Child processes; `Command` builder with PATH lookup, working directory, environment, and captured output (Linux, NetBSD, Windows).
 - `thread`: Threading and concurrency primitives.
 - `time` / `timezone`: Durations, clocks, civil time, RFC 3339, and named IANA time zones (TZif, POSIX TZ rules).
+- `ffi`: C interop types (`c_int`, `c_char`, `va_list`, ...), borrowed `CStr` and owned NUL-terminated `CString`.
+- `dylib`: Loading shared libraries (DLL/SO) at run time; symbol casts are unsafe.
+- `codec`: `@derive(Serialize, Deserialize)` support and bounded JSON value decoding.
+- `ini`: INI documents: parsing, typed reads and writing (`@serde("ini")`).
 - `linux` / `netbsd` / `windows`: OS-specific platform bindings (`posix` is the shared Unix layer).
+
+`Option`, `Result`, `String`, `Array`, `Box`, `fmt.format`, `panic` and the
+core traits are not `std` modules: they come from the compiler's prelude and
+are available in every program without an import.
 
 Application code should normally use `std.fs` and `std.os`. Their Linux paths
 use direct syscalls and their Windows paths use Win32 handles/APIs, without
