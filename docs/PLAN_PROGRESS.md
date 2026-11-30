@@ -236,7 +236,11 @@ Evidence: [src/thread.qz](../src/thread.qz),
 - [ ] Target-native lifetime/failure/synchronization matrix. NetBSD 11.1 runs (2026-11-25, QEMU VM, `--netbsd-run`):
   `scripts/check_thread_isolation.py --netbsd-run` (lifecycle, handler, 1200
   concurrent panics, channels); native Windows pending.
-- [ ] Finalize D-007 model and terminology.
+- [ ] Finalize D-007 model and terminology. The model is decided
+  (2026-11-30, [D-036](https://github.com/quazilang/quazistrap/blob/main/docs/decisions/thread-transfer.md):
+  inferred structural transferability, verified contracts for `String`/`Array`/`Box`/`Channel`,
+  `@thread_local`, destructor thread constraints, no core `Arc`); moving values into
+  `spawn`, returning them and `Channel[T]` across threads are not implemented yet.
 
 ### Time
 
