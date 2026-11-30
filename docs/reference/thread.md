@@ -56,7 +56,7 @@ A zero handle (failed spawn) is a no-op.
 ### `spawn`
 
 ```quazi
-pub fn spawn[T](f: fn() T) Result[JoinHandle[T], ThreadError]
+pub fn spawn[T: Transfer](f: fn() T) Result[JoinHandle[T], ThreadError]
 ```
 
 Run `f` on a new OS thread.
@@ -148,7 +148,7 @@ Returns the opaque thread handle.
 ## `JoinHandle`
 
 ```quazi
-pub struct JoinHandle[T] { /* internal fields */ }
+pub struct JoinHandle[T: Transfer] { /* internal fields */ }
 ```
 
 A thread running a Quazi closure; `join()` waits for it and returns its

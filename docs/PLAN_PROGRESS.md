@@ -2,7 +2,7 @@
 
 Audited base commit: `cb1cf48` plus the existing local working tree.
 
-**Complete: 93.8%. Remaining: 6.2%.**
+**Complete: 94.7%. Remaining: 5.3%.**
 
 Scope: the filesystem, os, process, net, math, panic, concurrency, time,
 and rest-of-library requirements from the workspace production-readiness
@@ -35,7 +35,7 @@ release-readiness probability. New requirements change the denominator.
 | Networking / TLS | 16/17 | 94.1% | 5.9% |
 | Mathematics | 11/11 | 100.0% | 0.0% |
 | Panic handling | 9/10 | 90.0% | 10.0% |
-| Concurrency | 10/12 | 83.3% | 16.7% |
+| Concurrency | 11/12 | 91.7% | 8.3% |
 | Time | 19/19 | 100.0% | 0.0% |
 | Serialization | 14/15 | 93.3% | 6.7% |
 | Library-wide safety / other modules | 9/9 | 100.0% | 0.0% |
@@ -236,11 +236,12 @@ Evidence: [src/thread.qz](../src/thread.qz),
 - [ ] Target-native lifetime/failure/synchronization matrix. NetBSD 11.1 runs (2026-11-25, QEMU VM, `--netbsd-run`):
   `scripts/check_thread_isolation.py --netbsd-run` (lifecycle, handler, 1200
   concurrent panics, channels); native Windows pending.
-- [ ] Finalize D-007 model and terminology. The model is decided
-  (2026-11-30, [D-036](https://github.com/quazilang/quazistrap/blob/main/docs/decisions/thread-transfer.md):
-  inferred structural transferability, verified contracts for `String`/`Array`/`Box`/`Channel`,
-  `@thread_local`, destructor thread constraints, no core `Arc`); moving values into
-  `spawn`, returning them and `Channel[T]` across threads are not implemented yet.
+- [x] Finalize D-007 model and terminology (2026-11-30,
+  [D-036](https://github.com/quazilang/quazistrap/blob/main/docs/decisions/thread-transfer.md)
+  implemented: inferred `Transfer`, `spawn[T: Transfer]`, `JoinHandle[T: Transfer]`,
+  `Channel[T: Transfer]`, checked `spawn` closure captures and `qo` arguments,
+  `@thread_local`, library ownership contracts, no core `Arc`; quazistrap
+  `scripts/check_thread_transfer.py`, `scripts/check_thread_isolation.py`).
 
 ### Time
 

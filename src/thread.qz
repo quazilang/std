@@ -88,7 +88,7 @@ fn __thread_tag() u64 { 0x717a746872656164 }
 
 // A thread running a Quazi closure; `join()` waits for it and returns its
 // result. Dropping the handle also waits for the thread.
-pub struct JoinHandle[T] {
+pub struct JoinHandle[T: Transfer] {
     block: *u8,
     handle: usize,
 }
@@ -120,7 +120,7 @@ pub unsafe fn __thread_entry(block: *u8) *u8 {
 }
 
 // Run `f` on a new OS thread.
-pub fn spawn[T](f: fn() T) Result[JoinHandle[T], ThreadError] {
+pub fn spawn[T: Transfer](f: fn() T) Result[JoinHandle[T], ThreadError] {
     var block: *u8! = 0;
     var handle: usize = 0;
     unsafe {
