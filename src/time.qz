@@ -575,7 +575,7 @@ impl SystemTime {
         if (local.is_none()) { ret None; }
         const text: String = local.unwrap().format_rfc3339();
         if (offset.seconds == 0) { ret Some(text); }
-        const body: String = text[0:(text.len() as isize) - 1];
+        const body: String = text[0:(text.len() as isize) - 1].to_string();
         var output: String = body;
         output.push_str(if (offset.seconds < 0) { "-" } else { "+" });
         const magnitude: i64 = if (offset.seconds < 0) { -(offset.seconds as i64) } else { offset.seconds as i64 };
@@ -600,7 +600,7 @@ impl SystemTime {
             // Year 0000 is valid RFC 3339 but before the supported range.
             if (text.bytes_len() >= 20 && __digits(text, 0, 4) == 0) {
                 var shifted: String = String.from("0004"); // a leap year, like year 0
-                const rest: String = text[4:text.bytes_len()];
+                const rest: String = text[4:text.bytes_len()].to_string();
                 shifted.push_str(rest.as_str());
                 const probe: Option[__ParsedLocal] = __parse_local_date_time(shifted.as_str());
                 if (probe.is_some() && __parse_utc_offset(shifted.as_str(), probe.unwrap().end).is_some()) {

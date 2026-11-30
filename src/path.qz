@@ -19,7 +19,7 @@ pub struct Path {
 pub type PathBuf = Path;
 
 fn is_separator(text: str, index: usize) bool {
-    const piece: String = text[index:index + 1];
+    const piece: String = text[index:index + 1].to_string();
     if (piece.as_str() == "/") { ret true; }
     @cfg(target_os = "windows") {
         if (piece.as_str() == "\\") { ret true; }
@@ -97,7 +97,7 @@ impl Path {
             for (dot > 0 && file_text[dot - 1:dot].as_str() != ".") { dot = dot - 1; }
             if (dot > 1) { stem_end = text.len() - (file_text.len() - dot + 1); }
         }
-        var result: String = text[0:stem_end];
+        var result: String = text[0:stem_end].to_string();
         if (!extension.is_empty()) {
             result.push_str(".");
             result.push_str(extension);
@@ -145,7 +145,7 @@ impl Path {
         const end: usize = path.trimmed_end(text);
         const start: usize = path.last_component_start(text, end);
         if (start == end) { ret None; }
-        const name: String = text[start:end];
+        const name: String = text[start:end].to_string();
         if (name.as_str() == ".." || name.as_str() == ".") { ret None; }
         Some(name)
     }
@@ -160,9 +160,9 @@ impl Path {
         var cut: usize = start;
         const floor: usize = path.drive_length(text) + 1;
         for (cut > floor && path.is_separator(text, cut - 1)) { cut = cut - 1; }
-        if (cut == 1 && start == 1 && path.is_separator(text, 0)) { ret Some(Path { text: text[0:1] }); }
-        if (cut < floor && start > path.drive_length(text)) { ret Some(Path { text: text[0:start] }); }
-        Some(Path { text: text[0:cut] })
+        if (cut == 1 && start == 1 && path.is_separator(text, 0)) { ret Some(Path { text: text[0:1].to_string() }); }
+        if (cut < floor && start > path.drive_length(text)) { ret Some(Path { text: text[0:start].to_string() }); }
+        Some(Path { text: text[0:cut].to_string() })
     }
 
     // The file name after its last `.`; none for `.hidden` or no dot.
@@ -174,7 +174,7 @@ impl Path {
         var dot: usize = text.len();
         for (dot > 0 && text[dot - 1:dot].as_str() != ".") { dot = dot - 1; }
         if (dot <= 1) { ret None; }
-        Some(text[dot:text.len()])
+        Some(text[dot:text.len()].to_string())
     }
 
     // The file name without its extension.
@@ -186,7 +186,7 @@ impl Path {
         var dot: usize = text.len();
         for (dot > 0 && text[dot - 1:dot].as_str() != ".") { dot = dot - 1; }
         if (dot <= 1) { ret Some(String.from(text)); }
-        Some(text[0:dot - 1])
+        Some(text[0:dot - 1].to_string())
     }
 
     // Components between separators, skipping empty ones and `.`; a root
@@ -197,10 +197,10 @@ impl Path {
         var index: usize = 0;
         if (self.is_absolute()) {
             const root_end: usize = path.drive_length(text) + 1;
-            parts.push(text[0:root_end]);
+            parts.push(text[0:root_end].to_string());
             index = root_end;
         } else if (path.drive_length(text) > 0) {
-            parts.push(text[0:2]);
+            parts.push(text[0:2].to_string());
             index = 2;
         }
         const length: usize = text.len();
@@ -208,7 +208,7 @@ impl Path {
             var end: usize = index;
             for (end < length && !path.is_separator(text, end)) { end = end + 1; }
             if (end > index) {
-                const piece: String = text[index:end];
+                const piece: String = text[index:end].to_string();
                 if (piece.as_str() != ".") { parts.push(piece); }
             }
             index = end + 1;
@@ -235,7 +235,7 @@ impl Path {
             var end: usize = index;
             for (end < length && !path.is_separator(source, end)) { end = end + 1; }
             if (end > index) {
-                const piece: String = source[index:end];
+                const piece: String = source[index:end].to_string();
                 if (piece.as_str() == "..") {
                     if (depth > 0) {
                         const last: usize = kept.len() - 1;

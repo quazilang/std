@@ -244,7 +244,7 @@ impl TimeZone {
         if (configured.bytes_len() > 0) {
             const text: str = configured.as_str();
             var name: String = String.from(text);
-            if (__unchecked_byte(text, 0) == 58) { name = text[1:text.bytes_len() as isize]; }
+            if (__unchecked_byte(text, 0) == 58) { name = text[1:text.bytes_len() as isize].to_string(); }
             const loaded = TimeZone.load(name.as_str());
             if (loaded.is_ok()) { ret loaded; }
             ret TimeZone.from_posix(name.as_str());
@@ -321,7 +321,7 @@ impl TimeZone {
         ZoneType {
             offset: self.type_offsets[index],
             dst: self.type_dst[index],
-            abbreviation: names[start as isize:end as isize],
+            abbreviation: names[start as isize:end as isize].to_string(),
         }
     }
 
@@ -486,7 +486,7 @@ struct Transition { valid: bool, kind: i32, a: i32, b: i32, c: i32, time: i32, }
 
 // A fresh copy of `text[range]` (see `RuleCursor.name_range`).
 fn rule_name(text: str, range: usize) String {
-    const slice: String = text[(range / 65536) as isize:(range % 65536) as isize];
+    const slice: String = text[(range / 65536) as isize:(range % 65536) as isize].to_string();
     String.from(slice.as_str())
 }
 

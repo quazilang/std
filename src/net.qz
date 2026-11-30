@@ -1028,10 +1028,10 @@ impl Headers {
             current = current + 1;
         }
         const end: usize = __next_header_line(self.encoded.as_str(), offset) - 2;
-        const line: String = self.encoded[offset as isize:end as isize];
+        const line: String = self.encoded[offset as isize:end as isize].to_string();
         const split: usize = line.find(": ").unwrap();
-        const name: String = line[0:split as isize];
-        const value: String = line[(split + 2) as isize:];
+        const name: String = line[0:split as isize].to_string();
+        const value: String = line[(split + 2) as isize:].to_string();
         ret Header.new(name.as_str(), value.as_str());
     }
     // An owned copy of the list.
@@ -1062,7 +1062,7 @@ fn __append_header_line(encoded: str, name: str, value: str) String {
 
 // Offset just past the `\r\n` that ends the line starting at `offset`.
 fn __next_header_line(encoded: str, offset: usize) usize {
-    const rest: String = encoded[offset as isize:];
+    const rest: String = encoded[offset as isize:].to_string();
     ret offset + rest.find("\r\n").unwrap() + 2;
 }
 
@@ -1070,18 +1070,18 @@ fn __parse_headers(block: str) Result[Headers, NetError] {
     var headers: Headers = Headers.new();
     var offset: usize = 0;
     for (offset < block.bytes_len()) {
-        const remaining: String = block[offset as isize:];
+        const remaining: String = block[offset as isize:].to_string();
         const found: Option[usize] = remaining.find("\r\n");
         const has_found: bool = found.is_some();
         var end: usize = block.bytes_len();
         if (has_found) { end = offset + found.unwrap(); }
         if (end == offset) { break; }
-        const line: String = block[offset as isize:end as isize];
+        const line: String = block[offset as isize:end as isize].to_string();
         const colon: Option[usize] = line.find(":");
         if (colon.is_none()) { ret Err(NetError.InvalidHttp); }
         const split: usize = colon.unwrap();
-        const name: String = line[0:split as isize];
-        const value: String = line[(split + 1) as isize:];
+        const name: String = line[0:split as isize].to_string();
+        const value: String = line[(split + 1) as isize:].to_string();
         const trimmed: String = value.trim();
         headers.append(name.as_str(), trimmed.as_str());
         if (!has_found) { break; }
@@ -1113,11 +1113,11 @@ fn __decode_chunked(body: str, limit: usize) Result[String, NetError] {
     var offset: usize = 0;
     for (true) {
         if (offset >= body.bytes_len()) { ret Err(NetError.InvalidHttp); }
-        const remaining: String = body[offset as isize:];
+        const remaining: String = body[offset as isize:].to_string();
         const found: Option[usize] = remaining.find("\r\n");
         if (found.is_none()) { ret Err(NetError.InvalidHttp); }
         const line_length: usize = found.unwrap();
-        const line: String = remaining[0:line_length as isize];
+        const line: String = remaining[0:line_length as isize].to_string();
         const parsed: Result[usize, NetError] = __hex_size(line.as_str());
         if (parsed.is_err()) { ret Err(parsed.unwrap_err()); }
         const size: usize = parsed.unwrap();
@@ -1129,7 +1129,7 @@ fn __decode_chunked(body: str, limit: usize) Result[String, NetError] {
         if (__unchecked_byte(body, data_end) != 13 || __unchecked_byte(body, data_end + 1) != 10) {
             ret Err(NetError.InvalidHttp);
         }
-        const chunk: String = body[data_start as isize:data_end as isize];
+        const chunk: String = body[data_start as isize:data_end as isize].to_string();
         output.push_str(chunk.as_str());
         offset = data_end + 2;
     }
@@ -1160,10 +1160,10 @@ impl Url {
         const separator: Option[usize] = text.find("://");
         if (separator.is_none()) { ret Err(NetError.InvalidUrl); }
         const scheme_end: usize = separator.unwrap();
-        const scheme: String = text[0:scheme_end as isize];
+        const scheme: String = text[0:scheme_end as isize].to_string();
         if (scheme.as_str() != "http" && scheme.as_str() != "https") { ret Err(NetError.InvalidUrl); }
         const authority_start: usize = scheme_end + 3;
-        const rest: String = text[authority_start as isize:];
+        const rest: String = text[authority_start as isize:].to_string();
         const slash: Option[usize] = rest.find("/");
         const query: Option[usize] = rest.find("?");
         const has_slash: bool = slash.is_some();
@@ -1176,13 +1176,13 @@ impl Url {
         var path: String = String.from("/");
         if (has_query && (!has_slash || query_offset < slash_offset)) {
             authority_end = authority_start + query_offset;
-            const raw_query: String = text[authority_end as isize:];
+            const raw_query: String = text[authority_end as isize:].to_string();
             path.push_str(raw_query.as_str());
         } else if (has_slash) {
             authority_end = authority_start + slash_offset;
-            path = text[authority_end as isize:];
+            path = text[authority_end as isize:].to_string();
         }
-        const authority: String = text[authority_start as isize:authority_end as isize];
+        const authority: String = text[authority_start as isize:authority_end as isize].to_string();
         if (authority.is_empty()) { ret Err(NetError.InvalidUrl); }
         const colon: Option[usize] = authority.find(":");
         var host: String = String.from(authority.as_str());
@@ -1190,8 +1190,8 @@ impl Url {
         if (scheme.as_str() == "https") { port = 443; }
         if (colon.is_some()) {
             const split: usize = colon.unwrap();
-            host = authority[0:split as isize];
-            const port_text: String = authority[(split + 1) as isize:];
+            host = authority[0:split as isize].to_string();
+            const port_text: String = authority[(split + 1) as isize:].to_string();
             const parsed: Result[i32, ParseError] = port_text.parse_i32();
             if (parsed.is_err()) { ret Err(NetError.InvalidPort); }
             port = parsed.unwrap();
@@ -1323,30 +1323,30 @@ impl HttpRequest {
         const split: Option[usize] = raw.find("\r\n\r\n");
         if (split.is_none()) { ret Err(NetError.InvalidHttp); }
         const head_end: usize = split.unwrap();
-        const head: String = raw[0:head_end as isize];
+        const head: String = raw[0:head_end as isize].to_string();
         const line_end: Option[usize] = head.find("\r\n");
         if (line_end.is_none()) { ret Err(NetError.InvalidHttp); }
         const line_index: usize = line_end.unwrap();
-        const first: String = head[0:line_index as isize];
+        const first: String = head[0:line_index as isize].to_string();
         const first_space: Option[usize] = first.find(" ");
         if (first_space.is_none()) { ret Err(NetError.InvalidHttp); }
         const method_end: usize = first_space.unwrap();
-        const rest: String = first[(method_end + 1) as isize:];
+        const rest: String = first[(method_end + 1) as isize:].to_string();
         const second_space: Option[usize] = rest.find(" ");
         if (second_space.is_none()) { ret Err(NetError.InvalidHttp); }
-        const method: String = first[0:method_end as isize];
+        const method: String = first[0:method_end as isize].to_string();
         const target_end: usize = second_space.unwrap();
-        const target: String = rest[0:target_end as isize];
-        const version: String = rest[(target_end + 1) as isize:];
+        const target: String = rest[0:target_end as isize].to_string();
+        const version: String = rest[(target_end + 1) as isize:].to_string();
         if (version.as_str() != "HTTP/1.1" && version.as_str() != "HTTP/1.0") { ret Err(NetError.InvalidHttp); }
-        const header_block: String = head[(line_index + 2) as isize:];
+        const header_block: String = head[(line_index + 2) as isize:].to_string();
         const parsed_headers: Result[Headers, NetError] = __parse_headers(header_block.as_str());
         if (parsed_headers.is_err()) { ret Err(parsed_headers.unwrap_err()); }
         const headers: Headers = parsed_headers.unwrap();
         var host: String = String.new();
         const host_value: Option[String] = headers.get("Host");
         if (host_value.is_some()) { host = host_value.unwrap(); }
-        const body: String = raw[(head_end + 4) as isize:];
+        const body: String = raw[(head_end + 4) as isize:].to_string();
         ret Ok(HttpRequest {
             method: method, target: target, host: host, headers: headers, body: body,
             response_limit: 16 * 1024 * 1024,
@@ -1409,19 +1409,19 @@ impl HttpResponse {
         const split: Option[usize] = raw.find("\r\n\r\n");
         if (split.is_none()) { ret Err(NetError.InvalidHttp); }
         const head_end: usize = split.unwrap();
-        const head: String = raw[0:head_end as isize];
+        const head: String = raw[0:head_end as isize].to_string();
         const line_end: Option[usize] = head.find("\r\n");
         if (line_end.is_none()) { ret Err(NetError.InvalidHttp); }
         const line_index: usize = line_end.unwrap();
-        const status_line: String = head[0:line_index as isize];
+        const status_line: String = head[0:line_index as isize].to_string();
         const status: Result[HttpResponse, NetError] = __parse_status_line(status_line.as_str());
         if (status.is_err()) { ret Err(status.unwrap_err()); }
         var response: HttpResponse = status.unwrap();
-        const header_block: String = head[(line_index + 2) as isize:];
+        const header_block: String = head[(line_index + 2) as isize:].to_string();
         const parsed_headers: Result[Headers, NetError] = __parse_headers(header_block.as_str());
         if (parsed_headers.is_err()) { ret Err(parsed_headers.unwrap_err()); }
         const headers: Headers = parsed_headers.unwrap();
-        const raw_body: String = raw[(head_end + 4) as isize:];
+        const raw_body: String = raw[(head_end + 4) as isize:].to_string();
         const body: Result[String, NetError] = __response_body(
             headers.get("Transfer-Encoding"), headers.get("Content-Length"), raw_body);
         if (body.is_err()) { ret Err(body.unwrap_err()); }
@@ -1436,14 +1436,14 @@ fn __parse_status_line(status_line: str) Result[HttpResponse, NetError] {
     const first_space: Option[usize] = status_line.find(" ");
     if (first_space.is_none()) { ret Err(NetError.InvalidHttp); }
     const status_start: usize = first_space.unwrap() + 1;
-    const rest: String = status_line[status_start as isize:];
+    const rest: String = status_line[status_start as isize:].to_string();
     const second_space: Option[usize] = rest.find(" ");
     if (second_space.is_none()) { ret Err(NetError.InvalidHttp); }
     const reason_start: usize = second_space.unwrap() + 1;
-    const code_text: String = rest[0:(reason_start - 1) as isize];
+    const code_text: String = rest[0:(reason_start - 1) as isize].to_string();
     const parsed_code: Result[i32, ParseError] = code_text.parse_i32();
     if (parsed_code.is_err()) { ret Err(NetError.InvalidHttp); }
-    const reason: String = rest[reason_start as isize:];
+    const reason: String = rest[reason_start as isize:].to_string();
     ret Ok(HttpResponse { status: parsed_code.unwrap(), reason: reason, headers: Headers.new(), body: String.new() });
 }
 

@@ -304,8 +304,8 @@ impl CStrings {
                 if (separator.is_some()) { key_length = separator.unwrap(); }
             }
             if (entry.len() > key_length) {
-                const head: String = entry[0:key_length + 1];
-                const key: String = stored[0:key_length];
+                const head: String = entry[0:key_length + 1].to_string();
+                const key: String = stored[0:key_length].to_string();
                 const expected: String = "{key.as_str()}=";
                 if (head.as_str() == expected.as_str()) { ret true; }
             }
@@ -317,7 +317,7 @@ impl CStrings {
         const stored: str = self.get(index);
         if (!pairs) { ret stored == name; }
         if (stored.len() <= name.len()) { ret false; }
-        const head: String = stored[0:name.len() + 1];
+        const head: String = stored[0:name.len() + 1].to_string();
         const expected: String = "{name}=";
         head.as_str() == expected.as_str()
     }
@@ -505,7 +505,7 @@ impl Command {
 fn child_path(command: &Command) String {
     for index : 0..command.variables.count {
         const pair: str = command.variables.get(index);
-        if (pair.starts_with("PATH=")) { ret pair[5:pair.len()]; }
+        if (pair.starts_with("PATH=")) { ret pair[5:pair.len()].to_string(); }
     }
     if (command.clear_environment || command.removed.names("PATH=", false)) { ret String.new(); }
     var value: *u8 = 0;
@@ -524,7 +524,7 @@ fn resolve_program(command: &Command) Option[String] {
     for (start <= length) {
         var end: usize = start;
         for (end < length && text[end:end + 1].as_str() != ":") { end = end + 1; }
-        var directory: String = text[start:end];
+        var directory: String = text[start:end].to_string();
         if (directory.is_empty()) { directory = String.from("."); }
         const candidate: String = "{directory.as_str()}/{program}";
         // X_OK, and a directory is not a program.

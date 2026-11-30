@@ -201,8 +201,8 @@ fn render_decimal(negative: bool, digits: str, exponent: i32) String {
             const padding: String = zeros(exponent + 1 - count);
             text.push_str(padding.as_str());
         } else {
-            const whole: String = digits[0:(exponent + 1) as isize];
-            const fraction: String = digits[(exponent + 1) as isize:count as isize];
+            const whole: String = digits[0:(exponent + 1) as isize].to_string();
+            const fraction: String = digits[(exponent + 1) as isize:count as isize].to_string();
             text.push_str(whole.as_str());
             text.push_str(".");
             text.push_str(fraction.as_str());
@@ -216,10 +216,10 @@ fn render_decimal(negative: bool, digits: str, exponent: i32) String {
         text.push_str(digits);
         ret text;
     }
-    const lead: String = digits[0:1];
+    const lead: String = digits[0:1].to_string();
     text.push_str(lead.as_str());
     if (count > 1) {
-        const rest: String = digits[1:count as isize];
+        const rest: String = digits[1:count as isize].to_string();
         text.push_str(".");
         text.push_str(rest.as_str());
     }
@@ -413,7 +413,7 @@ pub fn decode_i64_with_limits(source: str, max_input: usize, max_depth: usize) R
     for (start < end && whitespace(__unchecked_byte(source, start))) { start = start + 1; }
     for (start < end && whitespace(__unchecked_byte(source, end - 1))) { end = end - 1; }
     if (start == end || (__unchecked_byte(source, start) != 45 && !digit(__unchecked_byte(source, start)))) { ret Err(DecodeError.TypeMismatch); }
-    const raw: String = source[start as isize:end as isize];
+    const raw: String = source[start as isize:end as isize].to_string();
     const parsed: Result[i64, ParseError] = raw.parse_i64();
     if (parsed.is_err()) { ret Err(DecodeError.InvalidValue); }
     ret Ok(parsed.unwrap());
@@ -485,7 +485,7 @@ fn field_text(source: str, spans: &Array[usize], index: usize) Option[String] {
     const start: usize = spans[2 * index];
     const end: usize = spans[2 * index + 1];
     if (end == 0) { ret None; }
-    ret Some(source[start as isize:end as isize]);
+    ret Some(source[start as isize:end as isize].to_string());
 }
 
 // The raw JSON value of a field that may be omitted or `null`.
@@ -577,7 +577,7 @@ pub fn decode_u64_with_limits(source: str, max_input: usize, max_depth: usize) R
         if (start < end && __unchecked_byte(source, start) == 45) { ret Err(DecodeError.InvalidValue); }
         ret Err(DecodeError.TypeMismatch);
     }
-    const raw: String = source[start as isize:end as isize];
+    const raw: String = source[start as isize:end as isize].to_string();
     const parsed: Result[u64, ParseError] = raw.parse_u64();
     if (parsed.is_err()) { ret Err(DecodeError.InvalidValue); }
     ret Ok(parsed.unwrap());
@@ -594,7 +594,7 @@ pub fn decode_f64_with_limits(source: str, max_input: usize, max_depth: usize) R
     for (start < end && whitespace(__unchecked_byte(source, start))) { start = start + 1; }
     for (start < end && whitespace(__unchecked_byte(source, end - 1))) { end = end - 1; }
     if (start == end || (__unchecked_byte(source, start) != 45 && !digit(__unchecked_byte(source, start)))) { ret Err(DecodeError.TypeMismatch); }
-    const raw: String = source[start as isize:end as isize];
+    const raw: String = source[start as isize:end as isize].to_string();
     const parsed: Result[f64, ParseError] = raw.parse_f64();
     if (parsed.is_err()) { ret Err(DecodeError.InvalidValue); }
     const value: f64 = parsed.unwrap();
@@ -712,7 +712,7 @@ pub fn array_items(source: str) Result[Array[String], DecodeError] {
     for (index < bounds.len()) {
         const start: usize = bounds[index];
         const end: usize = bounds[index + 1];
-        items.push(source[start as isize:end as isize]);
+        items.push(source[start as isize:end as isize].to_string());
         index = index + 2;
     }
     ret Ok(items);
