@@ -23,18 +23,18 @@ impl JsonError {
     // A short English description of the error, for display.
     pub fn message(self: JsonError) str {
         ret match self {
-            InputLimit => "JSON input exceeds the configured byte limit",
-            DepthLimit => "JSON nesting exceeds the configured depth limit",
-            UnexpectedEnd => "JSON input ended unexpectedly",
-            InvalidToken => "invalid JSON token",
-            InvalidString => "invalid JSON string",
-            InvalidEscape => "invalid JSON string escape",
-            InvalidNumber => "invalid JSON number",
-            TrailingData => "unexpected data after a JSON value",
-            DuplicateKey => "JSON object contains a duplicate key",
-            UnknownKey => "JSON object contains a key that is not expected",
-            ObjectLengthMismatch => "JSON object keys and values have different lengths",
-            OutputLimit => "JSON object output exceeds the configured byte limit",
+            InputLimit: "JSON input exceeds the configured byte limit",
+            DepthLimit: "JSON nesting exceeds the configured depth limit",
+            UnexpectedEnd: "JSON input ended unexpectedly",
+            InvalidToken: "invalid JSON token",
+            InvalidString: "invalid JSON string",
+            InvalidEscape: "invalid JSON string escape",
+            InvalidNumber: "invalid JSON number",
+            TrailingData: "unexpected data after a JSON value",
+            DuplicateKey: "JSON object contains a duplicate key",
+            UnknownKey: "JSON object contains a key that is not expected",
+            ObjectLengthMismatch: "JSON object keys and values have different lengths",
+            OutputLimit: "JSON object output exceeds the configured byte limit",
         };
     }
 }
@@ -524,7 +524,7 @@ fn validation_depth_counts_each_array_or_object() void {
         panic("a single container should fit a depth limit of one");
     }
     const nested = json.validate_with_limits("[[]]", 1024, 1);
-    if (nested.is_ok() || match nested.unwrap_err() { JsonError.DepthLimit => false, _ => true, }) {
+    if (nested.is_ok() || match nested.unwrap_err() { JsonError.DepthLimit: false, _: true, }) {
         panic("nested containers must exceed a depth limit of one");
     }
     ret;
@@ -537,7 +537,7 @@ fn object_composition_counts_the_enclosing_object_depth() void {
     var values: Array[String] = Array.new();
     values.push(String.from("[]"));
     const composed = json.object_with_limits(keys, values, 1024, 1);
-    if (composed.is_ok() || match composed.unwrap_err() { JsonError.DepthLimit => false, _ => true, }) {
+    if (composed.is_ok() || match composed.unwrap_err() { JsonError.DepthLimit: false, _: true, }) {
         panic("a nested value must include its enclosing composed object depth");
     }
     var scalar_keys: Array[str] = Array.new();

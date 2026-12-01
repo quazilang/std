@@ -26,20 +26,20 @@ impl ProcessError {
     // The operating-system error code of the failure.
     pub fn native_code(self: ProcessError) i32 {
         ret match self {
-            SpawnFailed(code) => code,
-            WaitFailed(code) => code,
-            TerminateFailed(code) => code,
-            CloseFailed(code) => code,
+            SpawnFailed(code): code,
+            WaitFailed(code): code,
+            TerminateFailed(code): code,
+            CloseFailed(code): code,
         };
     }
 
     // A short English description of the error, for display.
     pub fn message(self: ProcessError) str {
         ret match self {
-            SpawnFailed(_) => "could not start child process",
-            WaitFailed(_) => "could not wait for child process",
-            TerminateFailed(_) => "could not terminate child process",
-            CloseFailed(_) => "could not close child process",
+            SpawnFailed(_): "could not start child process",
+            WaitFailed(_): "could not wait for child process",
+            TerminateFailed(_): "could not terminate child process",
+            CloseFailed(_): "could not close child process",
         };
     }
 }

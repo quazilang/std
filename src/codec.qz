@@ -17,10 +17,10 @@ impl EncodeError {
     // A short English description of the error, for display.
     pub fn message(self: EncodeError) str {
         ret match self {
-            UnsupportedType => "this value has no supported wire encoding",
-            OutputLimit => "serialized output exceeds the configured byte limit",
-            DepthLimit => "serialized output exceeds the configured nesting limit",
-            InvalidValue => "serialized value is not a valid JSON value",
+            UnsupportedType: "this value has no supported wire encoding",
+            OutputLimit: "serialized output exceeds the configured byte limit",
+            DepthLimit: "serialized output exceeds the configured nesting limit",
+            InvalidValue: "serialized value is not a valid JSON value",
         };
     }
 }
@@ -41,14 +41,14 @@ impl DecodeError {
     // A short English description of the error, for display.
     pub fn message(self: DecodeError) str {
         ret match self {
-            InputLimit => "serialized input exceeds the configured byte limit",
-            DepthLimit => "serialized input exceeds the configured nesting limit",
-            InvalidJson => "input is not valid JSON",
-            TypeMismatch => "JSON value has an incompatible type",
-            MissingField => "JSON object is missing a required field",
-            DuplicateField => "JSON object contains a duplicate field",
-            UnknownField => "JSON object contains an unknown field",
-            InvalidValue => "JSON value is not valid for the destination type",
+            InputLimit: "serialized input exceeds the configured byte limit",
+            DepthLimit: "serialized input exceeds the configured nesting limit",
+            InvalidJson: "input is not valid JSON",
+            TypeMismatch: "JSON value has an incompatible type",
+            MissingField: "JSON object is missing a required field",
+            DuplicateField: "JSON object contains a duplicate field",
+            UnknownField: "JSON object contains an unknown field",
+            InvalidValue: "JSON value is not valid for the destination type",
         };
     }
 }
@@ -308,8 +308,8 @@ fn float_json(value: f64, single: bool) Result[String, EncodeError] {
 pub fn optional_json[T: Serialize](value: Option[T]) Result[String, EncodeError] {
     const null_json: Result[String, EncodeError] = Ok(String.from("null"));
     ret match value {
-        Some(inner) => inner.to_json(),
-        None => null_json,
+        Some(inner): inner.to_json(),
+        None: null_json,
     };
 }
 
@@ -332,10 +332,10 @@ pub fn array_json[T: Serialize](values: Array[T]) Result[String, EncodeError] {
 // while resource-policy failures remain distinguishable for retry or reporting.
 fn encode_json_error(error: JsonError) EncodeError {
     ret match error {
-        InputLimit => EncodeError.OutputLimit,
-        OutputLimit => EncodeError.OutputLimit,
-        DepthLimit => EncodeError.DepthLimit,
-        _ => EncodeError.InvalidValue,
+        InputLimit: EncodeError.OutputLimit,
+        OutputLimit: EncodeError.OutputLimit,
+        DepthLimit: EncodeError.DepthLimit,
+        _: EncodeError.InvalidValue,
     };
 }
 
@@ -361,9 +361,9 @@ fn literal_at(source: str, start: usize, end: usize, value: str) bool {
 
 fn decode_validation_error(error: JsonError) DecodeError {
     ret match error {
-        InputLimit => DecodeError.InputLimit,
-        DepthLimit => DecodeError.DepthLimit,
-        _ => DecodeError.InvalidJson,
+        InputLimit: DecodeError.InputLimit,
+        DepthLimit: DecodeError.DepthLimit,
+        _: DecodeError.InvalidJson,
     };
 }
 
@@ -470,11 +470,11 @@ pub fn object_fields(source: str, keys: &Array[str]) Result[Array[usize], Decode
     const spans = json.object_fields(source, keys);
     if (spans.is_err()) {
         ret Err(match spans.unwrap_err() {
-            UnknownKey => DecodeError.UnknownField,
-            DuplicateKey => DecodeError.DuplicateField,
-            InputLimit => DecodeError.InputLimit,
-            DepthLimit => DecodeError.DepthLimit,
-            _ => DecodeError.InvalidJson,
+            UnknownKey: DecodeError.UnknownField,
+            DuplicateKey: DecodeError.DuplicateField,
+            InputLimit: DecodeError.InputLimit,
+            DepthLimit: DecodeError.DepthLimit,
+            _: DecodeError.InvalidJson,
         });
     }
     ret Ok(spans.unwrap());
@@ -701,9 +701,9 @@ pub fn array_items(source: str) Result[Array[String], DecodeError] {
         const validation: Result[bool, JsonError] = json.validate(source);
         if (validation.is_err()) { ret Err(decode_validation_error(validation.unwrap_err())); }
         ret Err(match spans.unwrap_err() {
-            InputLimit => DecodeError.InputLimit,
-            DepthLimit => DecodeError.DepthLimit,
-            _ => DecodeError.TypeMismatch,
+            InputLimit: DecodeError.InputLimit,
+            DepthLimit: DecodeError.DepthLimit,
+            _: DecodeError.TypeMismatch,
         });
     }
     const bounds: Array[usize] = spans.unwrap();
@@ -786,11 +786,11 @@ pub fn enum_input(source: str, tags: &Array[str], tag_has_payload: &Array[bool])
     const fields = json.object_fields(source, tags);
     if (fields.is_err()) {
         ret Err(match fields.unwrap_err() {
-            UnknownKey => DecodeError.InvalidValue,
-            DuplicateKey => DecodeError.DuplicateField,
-            InputLimit => DecodeError.InputLimit,
-            DepthLimit => DecodeError.DepthLimit,
-            _ => DecodeError.InvalidJson,
+            UnknownKey: DecodeError.InvalidValue,
+            DuplicateKey: DecodeError.DuplicateField,
+            InputLimit: DecodeError.InputLimit,
+            DepthLimit: DecodeError.DepthLimit,
+            _: DecodeError.InvalidJson,
         });
     }
     const spans = fields.unwrap();
@@ -811,11 +811,11 @@ pub fn enum_input(source: str, tags: &Array[str], tag_has_payload: &Array[bool])
 
 @test
 fn array_items_separate_malformed_json_from_type_mismatch() void {
-    const trailing: bool = match array_items("[1,]") { Err(DecodeError.InvalidJson) => true, _ => false };
+    const trailing: bool = match array_items("[1,]") { Err(DecodeError.InvalidJson): true, _: false };
     if (!trailing) { panic("[1,] must be InvalidJson"); }
-    const garbage: bool = match array_items("@") { Err(DecodeError.InvalidJson) => true, _ => false };
+    const garbage: bool = match array_items("@") { Err(DecodeError.InvalidJson): true, _: false };
     if (!garbage) { panic("@ must be InvalidJson"); }
-    const scalar: bool = match array_items("5") { Err(DecodeError.TypeMismatch) => true, _ => false };
+    const scalar: bool = match array_items("5") { Err(DecodeError.TypeMismatch): true, _: false };
     if (!scalar) { panic("a number is a TypeMismatch for an array"); }
 }
 
@@ -833,12 +833,12 @@ fn object_fields_reject_unknown_and_duplicate_keys() void {
     if (optional_string(source, &spans, 2).unwrap().is_some()) { panic("null must decode as None"); }
     const missing_source = "{{\"name\": \"Bo\"}}";
     const missing = object_fields(missing_source, &keys).unwrap();
-    const missing_age: bool = match field_i64(missing_source, &missing, 1) { Err(DecodeError.MissingField) => true, _ => false };
+    const missing_age: bool = match field_i64(missing_source, &missing, 1) { Err(DecodeError.MissingField): true, _: false };
     if (!missing_age) { panic("a missing required field must be MissingField"); }
     if (optional_i64(missing_source, &missing, 1).unwrap().is_some()) { panic("a missing optional field must be None"); }
-    const unknown: bool = match object_fields("{{\"name\": \"C\", \"extra\": 1}}", &keys) { Err(DecodeError.UnknownField) => true, _ => false };
+    const unknown: bool = match object_fields("{{\"name\": \"C\", \"extra\": 1}}", &keys) { Err(DecodeError.UnknownField): true, _: false };
     if (!unknown) { panic("an unknown key must be UnknownField"); }
-    const duplicate: bool = match object_fields("{{\"age\": 1, \"age\": 2}}", &keys) { Err(DecodeError.DuplicateField) => true, _ => false };
+    const duplicate: bool = match object_fields("{{\"age\": 1, \"age\": 2}}", &keys) { Err(DecodeError.DuplicateField): true, _: false };
     if (!duplicate) { panic("a repeated key must be DuplicateField"); }
 }
 
@@ -887,10 +887,10 @@ impl DocumentError {
     // A short English description of the error, for display.
     pub fn message(self: DocumentError) String {
         ret match self {
-            Io(text) => text,
-            Decode(error) => String.from(error.message()),
-            Encode(error) => String.from(error.message()),
-            NoPath => String.from("the document has no file path; use save_as"),
+            Io(text): text,
+            Decode(error): String.from(error.message()),
+            Encode(error): String.from(error.message()),
+            NoPath: String.from("the document has no file path; use save_as"),
         };
     }
 }
@@ -961,17 +961,17 @@ fn __unchecked_byte(text: str, index: usize) u8 {
 
 @test
 fn every_scalar_decoder_has_input_and_depth_limits() void {
-    const long_input: bool = match decode_u8_with_limits("  200  ", 3, 64) { Err(DecodeError.InputLimit) => true, _ => false };
+    const long_input: bool = match decode_u8_with_limits("  200  ", 3, 64) { Err(DecodeError.InputLimit): true, _: false };
     if (!long_input) { panic("decode_u8_with_limits must enforce the input limit"); }
-    const deep: bool = match decode_f64_with_limits("[[1]]", 100, 1) { Err(DecodeError.DepthLimit) => true, Err(DecodeError.TypeMismatch) => false, _ => false };
+    const deep: bool = match decode_f64_with_limits("[[1]]", 100, 1) { Err(DecodeError.DepthLimit): true, Err(DecodeError.TypeMismatch): false, _: false };
     if (!deep) { panic("decode_f64_with_limits must enforce the depth limit"); }
     if (decode_i8_with_limits("-5", 8, 1).unwrap() != -5 || decode_u16_with_limits("7", 8, 1).unwrap() != 7) { panic("small limits that fit"); }
     if (decode_i16_with_limits("9", 8, 1).unwrap() != 9 || decode_i32_with_limits("9", 8, 1).unwrap() != 9) { panic("i16/i32"); }
     if (decode_u32_with_limits("9", 8, 1).unwrap() != 9 || decode_u64_with_limits("9", 8, 1).unwrap() != 9) { panic("u32/u64"); }
     if (decode_isize_with_limits("9", 8, 1).unwrap() != 9 || decode_usize_with_limits("9", 8, 1).unwrap() != 9) { panic("isize/usize"); }
     if (decode_f32_with_limits("0.5", 8, 1).unwrap() != 0.5) { panic("f32"); }
-    const time_limit: bool = match decode_system_time_with_limits("\"2000-02-29T12:34:56Z\"", 10, 64) { Err(DecodeError.InputLimit) => true, _ => false };
+    const time_limit: bool = match decode_system_time_with_limits("\"2000-02-29T12:34:56Z\"", 10, 64) { Err(DecodeError.InputLimit): true, _: false };
     if (!time_limit) { panic("decode_system_time_with_limits must enforce the input limit"); }
-    const ranged: bool = match decode_u8_with_limits("300", 8, 1) { Err(DecodeError.InvalidValue) => true, _ => false };
+    const ranged: bool = match decode_u8_with_limits("300", 8, 1) { Err(DecodeError.InvalidValue): true, _: false };
     if (!ranged) { panic("range checks still apply"); }
 }

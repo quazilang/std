@@ -50,9 +50,9 @@ fn main() i32 {
     io.println("ok {}", ok.join().unwrap());
     const bad = thread.spawn(|| boom(5)).unwrap();
     match bad.join() {
-        Ok(_) => io.println("unexpected"),
-        Err(ThreadError.Panicked) => io.println("panicked reported"),
-        Err(_) => io.println("other"),
+        Ok(_): io.println("unexpected"),
+        Err(ThreadError.Panicked): io.println("panicked reported"),
+        Err(_): io.println("other"),
     };
     const nested = thread.spawn(|| deep(200)).unwrap();
     io.println("deep panicked {}", nested.join().is_err());

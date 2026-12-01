@@ -22,10 +22,10 @@ impl RandomError {
     // A short English description of the error, for display.
     pub fn message(self: RandomError) str {
         ret match self {
-            RandomError.Unavailable => "secure system random is unavailable",
-            RandomError.InvalidRange => "random range is empty or reversed",
-            RandomError.EmptyCollection => "cannot choose from an empty collection",
-            RandomError.InvalidProbability => "probability must be between 0.0 and 1.0",
+            RandomError.Unavailable: "secure system random is unavailable",
+            RandomError.InvalidRange: "random range is empty or reversed",
+            RandomError.EmptyCollection: "cannot choose from an empty collection",
+            RandomError.InvalidProbability: "probability must be between 0.0 and 1.0",
         };
     }
 }
@@ -155,7 +155,7 @@ pub fn random_bytes(count: usize) Result[Array[u8], RandomError] {
 fn chance_rejects_probabilities_outside_the_unit_interval() void {
     var zero: f64 = 0.0;
     const nan: f64 = zero / zero;
-    const rejected: bool = match chance(nan) { Err(RandomError.InvalidProbability) => true, _ => false };
+    const rejected: bool = match chance(nan) { Err(RandomError.InvalidProbability): true, _: false };
     if (!rejected) { panic("NaN probability must be rejected"); }
     if (chance(1.5).is_ok() || chance(-0.5).is_ok()) { panic("out-of-range probability accepted"); }
     if (!chance(1.0).unwrap()) { panic("probability 1 is always true"); }

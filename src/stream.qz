@@ -21,12 +21,12 @@ impl IoError {
     // code or the `Other` text).
     pub fn message(self: IoError) str {
         ret match self {
-            Closed => "the stream is closed",
-            WouldBlock => "the operation would block",
-            TimedOut => "the operation timed out",
-            Interrupted => "the operation was interrupted",
-            Native(_) => "native I/O error",
-            Other(_) => "I/O error",
+            Closed: "the stream is closed",
+            WouldBlock: "the operation would block",
+            TimedOut: "the operation timed out",
+            Interrupted: "the operation was interrupted",
+            Native(_): "native I/O error",
+            Other(_): "I/O error",
         };
     }
 
@@ -34,9 +34,9 @@ impl IoError {
     // of `Other`.
     pub fn detail(self: IoError) String {
         ret match self {
-            Native(code) => "native I/O error {code}",
-            Other(text) => text,
-            other => String.from(other.message()),
+            Native(code): "native I/O error {code}",
+            Other(text): text,
+            other: String.from(other.message()),
         };
     }
 }

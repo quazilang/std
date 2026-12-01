@@ -311,10 +311,10 @@ impl EnvError {
     // A short English description of the error, for display.
     pub fn message(self: EnvError) str {
         ret match self {
-            InvalidName => "environment variable name is empty or contains '=' or NUL",
-            InvalidValue => "environment variable value contains NUL",
-            AllocationFailed => "out of memory while changing the environment",
-            Native(_) => "the platform rejected the environment change",
+            InvalidName: "environment variable name is empty or contains '=' or NUL",
+            InvalidValue: "environment variable value contains NUL",
+            AllocationFailed: "out of memory while changing the environment",
+            Native(_): "the platform rejected the environment change",
         };
     }
 }

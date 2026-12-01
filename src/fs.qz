@@ -36,21 +36,21 @@ impl FsError {
     // A short English description of the error, for display.
     pub fn message(self: FsError) str {
         ret match self {
-            FsError.NotFound => "file or directory not found",
-            FsError.PermissionDenied => "file-system permission denied",
-            FsError.AlreadyExists => "file or directory already exists",
-            FsError.InvalidPath => "invalid file-system path",
-            FsError.IsDirectory => "expected a file, found a directory",
-            FsError.NotDirectory => "expected a directory",
-            FsError.DirectoryNotEmpty => "directory is not empty",
-            FsError.ReadOnly => "file system is read-only",
-            FsError.NoSpace => "no space left on device",
-            FsError.TooManyOpenFiles => "too many open files",
-            FsError.AllocationFailed => "file-system buffer allocation failed",
-            FsError.InvalidData => "invalid file-system data",
-            FsError.Unsupported => "file-system operation is unsupported",
-            FsError.TooLarge => "file exceeds the requested size limit",
-            FsError.Native(_) => "unclassified operating-system file error",
+            FsError.NotFound: "file or directory not found",
+            FsError.PermissionDenied: "file-system permission denied",
+            FsError.AlreadyExists: "file or directory already exists",
+            FsError.InvalidPath: "invalid file-system path",
+            FsError.IsDirectory: "expected a file, found a directory",
+            FsError.NotDirectory: "expected a directory",
+            FsError.DirectoryNotEmpty: "directory is not empty",
+            FsError.ReadOnly: "file system is read-only",
+            FsError.NoSpace: "no space left on device",
+            FsError.TooManyOpenFiles: "too many open files",
+            FsError.AllocationFailed: "file-system buffer allocation failed",
+            FsError.InvalidData: "invalid file-system data",
+            FsError.Unsupported: "file-system operation is unsupported",
+            FsError.TooLarge: "file exceeds the requested size limit",
+            FsError.Native(_): "unclassified operating-system file error",
         };
     }
 }
@@ -1516,7 +1516,7 @@ fn read_to_string_with_limit_rejects_larger_files() void {
     file.close();
     if (read_to_string_with_limit(path, 11).unwrap().as_str() != "hello world") { panic("exact-size file rejected"); }
     const limited = read_to_string_with_limit(path, 5);
-    const too_large: bool = match limited { Err(FsError.TooLarge) => true, _ => false };
+    const too_large: bool = match limited { Err(FsError.TooLarge): true, _: false };
     if (!too_large) { panic("oversized file was not rejected with TooLarge"); }
     if (read_to_string(path).unwrap().as_str() != "hello world") { panic("unbounded read changed"); }
     remove(path).unwrap();
@@ -1532,7 +1532,7 @@ fn write_writes_everything_and_byte_limits_hold() void {
     if (read_to_string(path).unwrap().len() != 200000) { panic("write did not write everything"); }
     if (read_bytes_with_limit(path, 200000).unwrap().len() != 200000) { panic("exact-size byte read rejected"); }
     const limited = read_bytes_with_limit(path, 10);
-    const too_large: bool = match limited { Err(FsError.TooLarge) => true, _ => false };
+    const too_large: bool = match limited { Err(FsError.TooLarge): true, _: false };
     if (!too_large) { panic("oversized byte read was not rejected"); }
     remove(path).unwrap();
 }
@@ -1563,7 +1563,7 @@ fn read_dir_lists_entries_without_dot_links() void {
     }
     if (total != 3 || seen != 3) { panic("unexpected directory entries"); }
     const missing = read_dir("/tmp/quazi_fs_read_dir_test/absent");
-    const not_found: bool = match missing { Err(FsError.NotFound) => true, _ => false };
+    const not_found: bool = match missing { Err(FsError.NotFound): true, _: false };
     if (!not_found) { panic("a missing directory must report NotFound"); }
     remove("/tmp/quazi_fs_read_dir_test/alpha.txt").unwrap();
     remove("/tmp/quazi_fs_read_dir_test/λ🙂.qz").unwrap();
@@ -1592,7 +1592,7 @@ fn metadata_reports_size_kind_and_time() {
     remove("/tmp/quazi_fs_metadata_link").unwrap();
     remove(path).unwrap();
     const missing = metadata("/tmp/quazi_fs_metadata_absent");
-    if (!match missing { Err(FsError.NotFound) => true, _ => false }) { panic("NotFound"); }
+    if (!match missing { Err(FsError.NotFound): true, _: false }) { panic("NotFound"); }
 }
 
 @test

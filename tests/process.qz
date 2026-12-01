@@ -10,14 +10,14 @@ fn process_spawn_waits_for_an_exact_program_path() void {
     var args: Array[str] = Array.new();
     args.push("-i");
     var child: process.Child = match process.spawn("/usr/bin/env", args) {
-        Ok(value) => value,
-        Err(error) => panic(error.native_code().to_string().as_str()),
+        Ok(value): value,
+        Err(error): panic(error.native_code().to_string().as_str()),
     };
     const waited = child.wait();
     if (waited.is_err()) { panic("process.wait failed"); }
     const succeeded: bool = match waited.unwrap() {
-        Option.Some(ExitStatus.Code(0)) => true,
-        _ => false,
+        Option.Some(ExitStatus.Code(0)): true,
+        _: false,
     };
     if (!succeeded) { panic("/usr/bin/env -i returned an unexpected status"); }
 }
@@ -26,8 +26,8 @@ fn process_spawn_waits_for_an_exact_program_path() void {
 fn process_spawn_reports_execve_failure_before_returning_a_child() void {
     var args: Array[str] = Array.new();
     const failed: bool = match process.spawn("/definitely-not-a-quazi-executable", args) {
-        Ok(_) => false,
-        Err(_) => true,
+        Ok(_): false,
+        Err(_): true,
     };
     if (!failed) { panic("process.spawn returned a child for a missing program"); }
 }
@@ -37,8 +37,8 @@ fn process_try_wait_keeps_the_local_available_for_wait_or_close() void {
     var args: Array[str] = Array.new();
     args.push("-i");
     var child: process.Child = match process.spawn("/usr/bin/env", args) {
-        Ok(value) => value,
-        Err(_) => panic("process.spawn failed for try_wait"),
+        Ok(value): value,
+        Err(_): panic("process.spawn failed for try_wait"),
     };
     const polled = child.try_wait().unwrap();
     const exited: bool = polled.is_some();
@@ -49,8 +49,8 @@ fn process_try_wait_keeps_the_local_available_for_wait_or_close() void {
     var close_args: Array[str] = Array.new();
     close_args.push("-i");
     var closable: process.Child = match process.spawn("/usr/bin/env", close_args) {
-        Ok(value) => value,
-        Err(_) => panic("process.spawn failed for close"),
+        Ok(value): value,
+        Err(_): panic("process.spawn failed for close"),
     };
     const closed = closable.close();
     if (closed.is_err() || !closed.unwrap()) { panic("process.close did not consume its child"); }
@@ -59,8 +59,8 @@ fn process_try_wait_keeps_the_local_available_for_wait_or_close() void {
 fn command_code(command: process.Command) i32 {
     const status = command.status().unwrap();
     match status {
-        ExitStatus.Code(code) => code,
-        ExitStatus.Signal(_) => -1,
+        ExitStatus.Code(code): code,
+        ExitStatus.Signal(_): -1,
     }
 }
 
@@ -102,8 +102,8 @@ fn process_wait_timeout_returns_none_then_terminates() void {
     if (early.is_some()) { panic("sleep 5 finished within 50 ms"); }
     const status = child.wait_or_terminate(time.Duration.from_milliseconds(20)).unwrap();
     const signalled: bool = match status {
-        Option.Some(ExitStatus.Signal(_)) => true,
-        _ => false,
+        Option.Some(ExitStatus.Signal(_)): true,
+        _: false,
     };
     if (!signalled) { panic("a terminated child must report a signal"); }
 
@@ -112,8 +112,8 @@ fn process_wait_timeout_returns_none_then_terminates() void {
     var quick: process.Child = process.spawn("/usr/bin/env", quick_args).unwrap();
     const done = quick.wait_timeout(time.Duration.from_seconds(5)).unwrap();
     const exited: bool = match done {
-        Option.Some(ExitStatus.Code(0)) => true,
-        _ => false,
+        Option.Some(ExitStatus.Code(0)): true,
+        _: false,
     };
     if (!exited) { panic("a quick child must exit within the timeout"); }
 }
@@ -121,7 +121,7 @@ fn process_wait_timeout_returns_none_then_terminates() void {
 @test
 fn command_output_captures_both_streams_concurrently() void {
     const small = process.Command.new("sh").arg("-c").arg("printf hello; printf oops >&2; exit 3").output().unwrap();
-    const code: i32 = match small.status { ExitStatus.Code(c) => c, ExitStatus.Signal(_) => -1 };
+    const code: i32 = match small.status { ExitStatus.Code(c): c, ExitStatus.Signal(_): -1 };
     if (code != 3 || small.stdout.len() != 5 || small.stderr.len() != 4) { panic("small output"); }
     if (small.stdout.get(0) != 104) { panic("stdout bytes"); }
     // Both pipes stay drained: a child filling one while the parent waits on
@@ -138,8 +138,8 @@ fn abandoned_sleeper_pid() usize {
     args.push("30");
     // `env` execs `sleep` through PATH, so the pid stays the sleeper's.
     const child: process.Child = match process.spawn("/usr/bin/env", args) {
-        Ok(value) => value,
-        Err(_) => panic("process.spawn failed for /usr/bin/env sleep"),
+        Ok(value): value,
+        Err(_): panic("process.spawn failed for /usr/bin/env sleep"),
     };
     ret child.handle();
 }
@@ -164,7 +164,7 @@ fn removed_path_is_not_searched_and_env_clear_wins() void {
         // Later calls win: env_clear drops a variable set before it.
         const status = process.Command.new("/bin/sh").env("QUAZI_CLEARED", "1").env_clear()
             .arg("-c").arg("test -z \"$QUAZI_CLEARED\"").status().unwrap();
-        const code: i32 = match status { ExitStatus.Code(value) => value, ExitStatus.Signal(_) => -1 };
+        const code: i32 = match status { ExitStatus.Code(value): value, ExitStatus.Signal(_): -1 };
         if (code != 0) { panic("env_clear kept a variable set before it"); }
     }
 }

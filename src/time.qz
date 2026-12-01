@@ -22,12 +22,12 @@ impl TimeError {
     // A short English description of the error, for display.
     pub fn message(self: TimeError) str {
         ret match self {
-            ClockUnavailable => "clock is unavailable",
-            ClockWentBackwards => "clock moved backwards",
-            InvalidFormat => "text is not a valid RFC 3339 timestamp",
-            OutOfRange => "time is outside years 0001-9999",
-            UnknownZone => "no time zone data was found for this name",
-            InvalidZone => "time zone data or rule is malformed",
+            ClockUnavailable: "clock is unavailable",
+            ClockWentBackwards: "clock moved backwards",
+            InvalidFormat: "text is not a valid RFC 3339 timestamp",
+            OutOfRange: "time is outside years 0001-9999",
+            UnknownZone: "no time zone data was found for this name",
+            InvalidZone: "time zone data or rule is malformed",
         };
     }
 }
@@ -961,18 +961,18 @@ fn date_time_validates_fields_and_round_trips() void {
 fn rfc3339_formats_and_parses_utc_and_offsets() void {
     // Year 0000 is valid RFC 3339 text outside the supported range.
     const year_zero: bool = match SystemTime.parse_rfc3339("0000-06-01T00:00:00Z") {
-        Err(TimeError.OutOfRange) => true,
-        _ => false,
+        Err(TimeError.OutOfRange): true,
+        _: false,
     };
     if (!year_zero) { panic("year 0000 must be OutOfRange"); }
     const leap_zero: bool = match SystemTime.parse_rfc3339("0000-02-29T00:00:00Z") {
-        Err(TimeError.OutOfRange) => true,
-        _ => false,
+        Err(TimeError.OutOfRange): true,
+        _: false,
     };
     if (!leap_zero) { panic("0000-02-29 must be OutOfRange"); }
     const malformed: bool = match SystemTime.parse_rfc3339("0000-13-01T00:00:00Z") {
-        Err(TimeError.InvalidFormat) => true,
-        _ => false,
+        Err(TimeError.InvalidFormat): true,
+        _: false,
     };
     if (!malformed) { panic("month 13 stays InvalidFormat"); }
     const text: String = SystemTime.from_unix(951827696, 5).unwrap().format_rfc3339();

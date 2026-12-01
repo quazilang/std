@@ -129,8 +129,8 @@ fn array_reserve_preserves_elements_and_reports_capacity_overflow() void {
     if (!values.try_reserve(40).unwrap()) { panic("growth"); }
     const failure = values.try_reserve(0xFFFFFFFFFFFFFFFF);
     match failure {
-        Err(ArrayReserveError.CapacityOverflow) => 0,
-        _ => panic("capacity overflow"),
+        Err(ArrayReserveError.CapacityOverflow): 0,
+        _: panic("capacity overflow"),
     };
     values.push([3, 4]);
     const first = values.get_ref(0);

@@ -296,10 +296,10 @@ fn reports_each_invalid_form_with_its_line() void {
     const missing_separator = config.parse_string("[app]\nvalue\n");
     const empty_key = config.parse_string("[app]\n = value\n");
     const stray_bracket = config.parse_string("[app]\nvalue]\n");
-    const empty_section_line = match empty_section.unwrap_err() { IniError.EmptySection(line) => line, _ => 0, };
-    const missing_separator_line = match missing_separator.unwrap_err() { IniError.MissingSeparator(line) => line, _ => 0, };
-    const empty_key_line = match empty_key.unwrap_err() { IniError.EmptyKey(line) => line, _ => 0, };
-    const stray_bracket_line = match stray_bracket.unwrap_err() { IniError.InvalidSection(line) => line, _ => 0, };
+    const empty_section_line = match empty_section.unwrap_err() { IniError.EmptySection(line): line, _: 0, };
+    const missing_separator_line = match missing_separator.unwrap_err() { IniError.MissingSeparator(line): line, _: 0, };
+    const empty_key_line = match empty_key.unwrap_err() { IniError.EmptyKey(line): line, _: 0, };
+    const stray_bracket_line = match stray_bracket.unwrap_err() { IniError.InvalidSection(line): line, _: 0, };
     if empty_section_line != 2 || missing_separator_line != 2 || empty_key_line != 2 || stray_bracket_line != 2 { panic("invalid INI line was wrong"); }
     config.free();
 }
@@ -321,8 +321,8 @@ fn typed_lookup_reports_missing_invalid_and_syntax_errors() void {
     const invalid = config.require_i32("", "port");
     const invalid_bool = config.require_bool("", "port");
     if missing.is_ok() || invalid.is_ok() || invalid_bool.is_ok() { panic("invalid typed input decoded"); }
-    const missing_names = match missing.unwrap_err() { IniDecodeError.MissingValue(section, key) => section.as_str() == "server" && key.as_str() == "host", _ => false, };
-    const invalid_names = match invalid.unwrap_err() { IniDecodeError.InvalidValue(section, key) => section.as_str() == "" && key.as_str() == "port", _ => false, };
+    const missing_names = match missing.unwrap_err() { IniDecodeError.MissingValue(section, key): section.as_str() == "server" && key.as_str() == "host", _: false, };
+    const invalid_names = match invalid.unwrap_err() { IniDecodeError.InvalidValue(section, key): section.as_str() == "" && key.as_str() == "port", _: false, };
     if !missing_names || !invalid_names { panic("typed error did not retain its section/key"); }
     config.free();
 }

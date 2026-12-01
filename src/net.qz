@@ -65,30 +65,30 @@ impl NetError {
     // A short English description of the error, for display.
     pub fn message(self: NetError) str {
         ret match self {
-            NetError.InvalidAddress => "invalid network address",
-            NetError.InvalidPort => "port must be between 0 and 65535",
-            NetError.InvalidUrl => "invalid URL",
-            NetError.InvalidHttp => "invalid HTTP/1.1 message",
-            NetError.NameResolutionFailed => "host name could not be resolved",
-            NetError.ConnectionRefused => "connection refused",
-            NetError.AddressInUse => "address already in use",
-            NetError.AddressNotAvailable => "address is not available",
-            NetError.TimedOut => "network operation timed out",
-            NetError.ConnectionReset => "connection reset by peer",
-            NetError.NotConnected => "socket is not connected",
-            NetError.WouldBlock => "network operation would block",
-            NetError.NetworkUnreachable => "network is unreachable",
-            NetError.HostUnreachable => "host is unreachable",
-            NetError.PermissionDenied => "network permission denied",
-            NetError.BrokenPipe => "connection is closed",
-            NetError.MessageTooLarge => "network message is too large",
-            NetError.LimitExceeded => "network response exceeded configured limit",
-            NetError.AllocationFailed => "network buffer allocation failed",
-            NetError.InvalidUtf8 => "network text was not valid UTF-8",
-            NetError.TlsUnavailable => "HTTPS requires a TLS transport (std.tls)",
-            NetError.Unsupported => "network operation is unsupported",
-            NetError.InvalidTimeout => "a socket timeout must be longer than zero",
-            NetError.Native(_) => "unclassified operating-system network error",
+            NetError.InvalidAddress: "invalid network address",
+            NetError.InvalidPort: "port must be between 0 and 65535",
+            NetError.InvalidUrl: "invalid URL",
+            NetError.InvalidHttp: "invalid HTTP/1.1 message",
+            NetError.NameResolutionFailed: "host name could not be resolved",
+            NetError.ConnectionRefused: "connection refused",
+            NetError.AddressInUse: "address already in use",
+            NetError.AddressNotAvailable: "address is not available",
+            NetError.TimedOut: "network operation timed out",
+            NetError.ConnectionReset: "connection reset by peer",
+            NetError.NotConnected: "socket is not connected",
+            NetError.WouldBlock: "network operation would block",
+            NetError.NetworkUnreachable: "network is unreachable",
+            NetError.HostUnreachable: "host is unreachable",
+            NetError.PermissionDenied: "network permission denied",
+            NetError.BrokenPipe: "connection is closed",
+            NetError.MessageTooLarge: "network message is too large",
+            NetError.LimitExceeded: "network response exceeded configured limit",
+            NetError.AllocationFailed: "network buffer allocation failed",
+            NetError.InvalidUtf8: "network text was not valid UTF-8",
+            NetError.TlsUnavailable: "HTTPS requires a TLS transport (std.tls)",
+            NetError.Unsupported: "network operation is unsupported",
+            NetError.InvalidTimeout: "a socket timeout must be longer than zero",
+            NetError.Native(_): "unclassified operating-system network error",
         };
     }
 }
@@ -130,8 +130,8 @@ fn __net_error(code: i32) NetError {
 
 fn __cstring_error(error: CStringError) NetError {
     ret match error {
-        CStringError.InteriorNul(_) => NetError.InvalidAddress,
-        CStringError.AllocationFailed => NetError.AllocationFailed,
+        CStringError.InteriorNul(_): NetError.InvalidAddress,
+        CStringError.AllocationFailed: NetError.AllocationFailed,
     };
 }
 
@@ -664,9 +664,9 @@ impl TcpStream {
     pub fn shutdown(self: &TcpStream!, how: Shutdown) Result[bool, NetError] {
         // SHUT_RD/SD_RECEIVE = 0, SHUT_WR/SD_SEND = 1, SHUT_RDWR/SD_BOTH = 2.
         const mode: i32 = match how {
-            Shutdown.Read => 0,
-            Shutdown.Write => 1,
-            Shutdown.Both => 2,
+            Shutdown.Read: 0,
+            Shutdown.Write: 1,
+            Shutdown.Both: 2,
         };
         var result: i32 = 0;
         @cfg(target_os = "linux") { unsafe { result = linux.shutdown(self.socket as i32, mode); } }
@@ -1143,9 +1143,9 @@ impl HttpMethod {
     // The method token, such as `GET`.
     pub fn name(self: HttpMethod) str {
         ret match self {
-            HttpMethod.Get => "GET", HttpMethod.Head => "HEAD", HttpMethod.Post => "POST",
-            HttpMethod.Put => "PUT", HttpMethod.Patch => "PATCH", HttpMethod.Delete => "DELETE",
-            HttpMethod.Options => "OPTIONS", HttpMethod.Connect => "CONNECT", HttpMethod.Trace => "TRACE",
+            HttpMethod.Get: "GET", HttpMethod.Head: "HEAD", HttpMethod.Post: "POST",
+            HttpMethod.Put: "PUT", HttpMethod.Patch: "PATCH", HttpMethod.Delete: "DELETE",
+            HttpMethod.Options: "OPTIONS", HttpMethod.Connect: "CONNECT", HttpMethod.Trace: "TRACE",
         };
     }
 }
@@ -1556,7 +1556,7 @@ fn udp_receive_times_out_instead_of_blocking() void {
     if (socket.set_read_timeout(Some(Duration.from_milliseconds(50))).is_err()) { panic("timeout rejected"); }
     const received = socket.receive(16);
     if (received.is_ok()) { panic("nothing was sent, yet receive succeeded"); }
-    const timed_out: bool = match received.unwrap_err() { NetError.TimedOut => true, _ => false };
+    const timed_out: bool = match received.unwrap_err() { NetError.TimedOut: true, _: false };
     if (!timed_out) { panic("expired receive did not report TimedOut"); }
     if (socket.set_read_timeout(None).is_err()) { panic("clearing the timeout failed"); }
     socket.close();
@@ -1588,11 +1588,11 @@ fn tcp_shutdown_read_keeps_the_sending_half_open() void {
 
 fn stream_error(error: NetError) stream.IoError {
     const kind: i32 = match &error {
-        TimedOut => 1,
-        WouldBlock => 2,
-        ConnectionReset => 3,
-        NotConnected => 3,
-        _ => 0,
+        TimedOut: 1,
+        WouldBlock: 2,
+        ConnectionReset: 3,
+        NotConnected: 3,
+        _: 0,
     };
     if (kind == 1) { ret stream.timed_out_error(); }
     if (kind == 2) { ret stream.would_block_error(); }

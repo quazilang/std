@@ -31,12 +31,12 @@ fn main() i32 {
     const out = process.Command.new("sh").arg("-c").arg("printf '%s %s ' \"$QUAZI_PROCESS_TARGETS\" \"$EXTRA\"; pwd; exit 3")
         .current_dir("/").env("EXTRA", "set").output().unwrap();
     io.println("{}", out.stdout.len());
-    const code: i32 = match out.status { ExitStatus.Code(value) => value, ExitStatus.Signal(_) => -1 };
+    const code: i32 = match out.status { ExitStatus.Code(value): value, ExitStatus.Signal(_): -1 };
     var sleeper = process.Command.new("sleep").arg("5").spawn().unwrap();
     const early = sleeper.try_wait().unwrap();
     sleeper.terminate().unwrap();
     const ended = sleeper.wait().unwrap();
-    const killed: bool = match ended.unwrap() { ExitStatus.Signal(_) => true, ExitStatus.Code(_) => false };
+    const killed: bool = match ended.unwrap() { ExitStatus.Signal(_): true, ExitStatus.Code(_): false };
     io.println("{} {} {}", code, early.is_none(), killed);
     0
 }

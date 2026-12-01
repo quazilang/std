@@ -40,19 +40,19 @@ impl DynamicLibraryError {
     // A short English description of the error, for display.
     pub fn message(self: DynamicLibraryError) str {
         ret match self {
-            DynamicLibraryError.InvalidName(_) => "dynamic library path or symbol contains NUL",
-            DynamicLibraryError.AllocationFailed => "dynamic library name allocation failed",
-            DynamicLibraryError.OpenFailed(_) => "dynamic library could not be opened",
-            DynamicLibraryError.SymbolNotFound => "dynamic library symbol was not found",
-            DynamicLibraryError.Native(_) => "native dynamic library operation failed",
+            DynamicLibraryError.InvalidName(_): "dynamic library path or symbol contains NUL",
+            DynamicLibraryError.AllocationFailed: "dynamic library name allocation failed",
+            DynamicLibraryError.OpenFailed(_): "dynamic library could not be opened",
+            DynamicLibraryError.SymbolNotFound: "dynamic library symbol was not found",
+            DynamicLibraryError.Native(_): "native dynamic library operation failed",
         };
     }
 }
 
 fn __name_error(error: CStringError) DynamicLibraryError {
     ret match error {
-        CStringError.InteriorNul(index) => DynamicLibraryError.InvalidName(index),
-        CStringError.AllocationFailed => DynamicLibraryError.AllocationFailed,
+        CStringError.InteriorNul(index): DynamicLibraryError.InvalidName(index),
+        CStringError.AllocationFailed: DynamicLibraryError.AllocationFailed,
     };
 }
 

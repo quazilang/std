@@ -29,7 +29,7 @@ import std.os;
 import std.process;
 import std.process.ExitStatus;
 fn code_of(status: Option[ExitStatus]) i32 {
-    ret match status { Some(ExitStatus.Code(code)) => code, _ => -100 };
+    ret match status { Some(ExitStatus.Code(code)): code, _: -100 };
 }
 fn main() i32 {
     var exit_args: Array[str] = Array.new();
@@ -54,7 +54,7 @@ fn main() i32 {
     println("terminated {}", slow.terminate().unwrap());
     println("closed {}", slow.close().unwrap());
     const status = process.Command.new("cmd.exe").arg("/c").arg("cd").current_dir("C:\\\\windows").status().unwrap();
-    println("command {}", match status { ExitStatus.Code(code) => code, ExitStatus.Signal(_) => -1 });
+    println("command {}", match status { ExitStatus.Code(code): code, ExitStatus.Signal(_): -1 });
     println("missing {}", process.spawn("C:\\\\definitely\\\\missing.exe", Array.new()).is_err());
     os.set_env("QUAZI_PARENT", "inherited").unwrap();
     println("env read {}", os.env("QUAZI_PARENT", "missing"));
@@ -65,7 +65,7 @@ fn main() i32 {
     println("env child {} {} {} {}", inherited.stdout.len(), added.stdout.len(), removed.stdout.len(), replaced.stdout.len());
     println("env removed {} {}", os.remove_env("QUAZI_PARENT").unwrap(), os.env_present("QUAZI_PARENT"));
     const captured = process.Command.new("cmd.exe").arg("/c").arg("echo hello& echo oops 1>&2& exit 3").output().unwrap();
-    println("output {} {} {}", match captured.status { ExitStatus.Code(code) => code, ExitStatus.Signal(_) => -1 }, captured.stdout.len(), captured.stderr.len());
+    println("output {} {} {}", match captured.status { ExitStatus.Code(code): code, ExitStatus.Signal(_): -1 }, captured.stdout.len(), captured.stderr.len());
     ret 0;
 }
 """
