@@ -27,8 +27,8 @@ fn main() i32 {
     const info = fs.metadata("/").unwrap();
     const root = fs.canonicalize("/").unwrap();
     io.println("{} {} {} {}", arguments.len(), info.is_dir(), root.as_str(), thread.current_tid() > 0);
-    os.set_env("QUAZI_PROCESS_TARGETS", "inherited").unwrap();
-    const out = process.Command.new("sh").arg("-c").arg("printf '%s %s ' \"$QUAZI_PROCESS_TARGETS\" \"$EXTRA\"; pwd; exit 3")
+    os.set_env("QZ_PROCESS_TARGETS", "inherited").unwrap();
+    const out = process.Command.new("sh").arg("-c").arg("printf '%s %s ' \"$QZ_PROCESS_TARGETS\" \"$EXTRA\"; pwd; exit 3")
         .current_dir("/").env("EXTRA", "set").output().unwrap();
     io.println("{}", out.stdout.len());
     const code: i32 = match out.status { ExitStatus.Code(value): value, ExitStatus.Signal(_): -1 };

@@ -69,16 +69,16 @@ fn command_finds_programs_and_sets_directory_and_environment() void {
     // PATH lookup, working directory and an added variable.
     const configured = process.Command.new("sh")
         .arg("-c")
-        .arg("test \"$(pwd)\" = /tmp && test \"$QUAZI_COMMAND_TEST\" = 'a b'")
+        .arg("test \"$(pwd)\" = /tmp && test \"$QZ_COMMAND_TEST\" = 'a b'")
         .current_dir("/tmp")
-        .env("QUAZI_COMMAND_TEST", "a b");
+        .env("QZ_COMMAND_TEST", "a b");
     if (command_code(configured) != 0) { panic("directory or environment not applied"); }
     // A removed variable is gone; an inherited one (PATH) stays.
     const removed = process.Command.new("sh")
         .arg("-c")
-        .arg("test -z \"$QUAZI_COMMAND_TEST\" && test -n \"$PATH\"")
-        .env("QUAZI_COMMAND_TEST", "x")
-        .env_remove("QUAZI_COMMAND_TEST");
+        .arg("test -z \"$QZ_COMMAND_TEST\" && test -n \"$PATH\"")
+        .env("QZ_COMMAND_TEST", "x")
+        .env_remove("QZ_COMMAND_TEST");
     if (command_code(removed) != 0) { panic("env_remove"); }
     // A cleared environment keeps only explicit variables.
     const cleared = process.Command.new("/bin/sh")
@@ -162,8 +162,8 @@ fn removed_path_is_not_searched_and_env_clear_wins() void {
         const missing = process.Command.new("sh").env_remove("PATH").arg("-c").arg("exit 0").status();
         if (missing.is_ok()) { panic("a removed PATH was still searched"); }
         // Later calls win: env_clear drops a variable set before it.
-        const status = process.Command.new("/bin/sh").env("QUAZI_CLEARED", "1").env_clear()
-            .arg("-c").arg("test -z \"$QUAZI_CLEARED\"").status().unwrap();
+        const status = process.Command.new("/bin/sh").env("QZ_CLEARED", "1").env_clear()
+            .arg("-c").arg("test -z \"$QZ_CLEARED\"").status().unwrap();
         const code: i32 = match status { ExitStatus.Code(value): value, ExitStatus.Signal(_): -1 };
         if (code != 0) { panic("env_clear kept a variable set before it"); }
     }

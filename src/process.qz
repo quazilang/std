@@ -574,7 +574,7 @@ unsafe fn command_spawn_posix_with(command: &Command, lookup: bool, streams: *u8
         }
     }
     for index : 0..command.variables.count { environment.push(command.variables.get(index)); }
-    if (environment.count == 0) { environment.push("QUAZI_EMPTY_ENVIRONMENT=1"); }
+    if (environment.count == 0) { environment.push("QZ_EMPTY_ENVIRONMENT=1"); }
 
     // The child reports a failed chdir/execve through a close-on-exec pipe.
     var pipe: *u8 = 0;

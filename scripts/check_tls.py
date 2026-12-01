@@ -230,7 +230,7 @@ def main():
             '[target.x86_64-linux.link]\nlibc = true\nlibraries = ["ssl", "crypto"]\n'
             f'library-paths = ["{ssl_lib}"]\n'
         )
-        environment = dict(os.environ, QUAZI_STD_ROOT=str(STD_ROOT))
+        environment = dict(os.environ, QZ_STD_PATH=str(STD_ROOT))
         built = subprocess.run([qz, "build"], cwd=project, env=environment,
                                capture_output=True, text=True)
         if built.returncode != 0:
