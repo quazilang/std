@@ -12,6 +12,10 @@ Python `ssl` server whose certificate is issued by a throwaway CA:
 
 With `--wine WINE` the same client is also built for x86_64-windows
 (Schannel) and the same matrix runs under Wine against the same servers.
+With `--windows-run`/`--windows-put` it runs on a real Windows machine (the
+workspace's tiny11 VM: `--windows-run "python3 win-vm/vm.py exec"
+--windows-put "python3 win-vm/vm.py put"`); like NetBSD, that machine must
+resolve `--windows-host` to this host.
 
 Usage (from the workspace root):
 
@@ -213,6 +217,14 @@ def main():
                         help="name of this host as the NetBSD machine resolves it")
     parser.add_argument("--netbsd-address", default="10.0.2.2",
                         help="address of this host as the NetBSD machine reaches it")
+    parser.add_argument("--windows-run", help="command prefix that runs a Windows executable "
+                        "with arguments on a real Windows machine")
+    parser.add_argument("--windows-put", help="command prefix that copies a local file to a "
+                        "path on the Windows machine (SRC DEST)")
+    parser.add_argument("--windows-host", default="quazi-tls-host",
+                        help="name of this host as the Windows machine resolves it")
+    parser.add_argument("--windows-address", default="10.0.2.2",
+                        help="address of this host as the Windows machine reaches it")
     args = parser.parse_args()
     qz = args.qz.resolve()
     openssl = find_openssl(args.openssl)
@@ -220,7 +232,9 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="quazi-tls-") as temp:
         root = Path(temp)
-        make_certificates(openssl, root, (args.netbsd_host,) if args.netbsd_run else ())
+        remote_hosts = ((args.netbsd_host,) if args.netbsd_run else ()) + \
+            ((args.windows_host,) if args.windows_run else ())
+        make_certificates(openssl, root, tuple(dict.fromkeys(remote_hosts)))
         project = root / "client"
         (project / "src").mkdir(parents=True)
         (project / "src" / "main.qz").write_text(CLIENT)
@@ -248,12 +262,26 @@ def main():
             return result.returncode, result.stdout.strip()
 
         runners = [("linux", linux_run, ca, str(root / "absent.pem"), "localhost", "127.0.0.1")]
-        if args.wine:
-            windows_client = project / "build" / "tls-client.exe"
+        windows_client = project / "build" / "tls-client.exe"
+        if args.wine or args.windows_run:
             built = subprocess.run([qz, "build", "--target", "x86_64-windows", "-o", windows_client],
                                    cwd=project, env=environment, capture_output=True, text=True)
             if built.returncode != 0:
                 sys.exit(f"FAIL tls: Windows client build failed\n{built.stdout}\n{built.stderr}")
+        if args.windows_run:
+            if not args.windows_put:
+                sys.exit("FAIL tls: --windows-run needs --windows-put for the CA file")
+            subprocess.run([*shlex.split(args.windows_put), str(root / "ca.pem"), "C:/qz/quazi-tls-ca.pem"],
+                           check=True, capture_output=True)
+
+            def native_windows_run(url, *extra):
+                result = subprocess.run([*shlex.split(args.windows_run), str(windows_client), url, *extra],
+                                        capture_output=True, text=True, timeout=180)
+                return result.returncode, result.stdout.replace("\r", "").strip()
+
+            runners.append(("windows-native", native_windows_run, "C:\\qz\\quazi-tls-ca.pem",
+                            "C:\\qz\\quazi-tls-absent.pem", args.windows_host, args.windows_address))
+        if args.wine:
             wine_environment = dict(os.environ, WINEPREFIX=str(root / "wineprefix"), WINEDEBUG="-all")
 
             def wine_run(url, *extra):
