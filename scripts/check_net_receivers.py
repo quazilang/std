@@ -60,6 +60,11 @@ def main():
         "--netbsd-run",
         help="command prefix that runs a NetBSD executable; the QZI's NetBSD native runs there",
     )
+    parser.add_argument(
+        "--windows-run",
+        help="command prefix that runs a Windows executable on a real Windows machine "
+        "(the workspace's tiny11 VM: \"python3 win-vm/vm.py exec\")",
+    )
     args = parser.parse_args()
     qz = args.qz.resolve()
     root = Path(__file__).resolve().parents[1]
@@ -178,6 +183,16 @@ def main():
                 raise AssertionError(f"NetBSD run failed ({result.returncode}):\n"
                                      f"{result.stdout[-1500:]}{result.stderr[-1500:]}")
             print("QZI NetBSD native run: passed", flush=True)
+        if args.windows_run:
+            windows = work / "receivers-windows.exe"
+            require_success(qz, work, ["build", str(artifact), "--target", "x86_64-windows",
+                                       "-o", str(windows)])
+            result = subprocess.run([*shlex.split(args.windows_run), str(windows)], text=True,
+                                    capture_output=True, timeout=600)
+            if result.returncode != 0:
+                raise AssertionError(f"Windows run failed ({result.returncode}):\n"
+                                     f"{result.stdout[-1500:]}{result.stderr[-1500:]}")
+            print("QZI Windows native run: passed", flush=True)
 
 
 if __name__ == "__main__":

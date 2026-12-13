@@ -169,10 +169,12 @@ Evidence: [src/net.qz](../src/net.qz), [src/tls.qz](../src/tls.qz),
 - [x] Defined concurrent socket-sharing policy (single owner, exclusive I/O,
   move into the qoroutine that uses it; `docs/NETWORK.md`, regression in
   `tests/net_receivers.qz`, 2026-11-19; split halves asked in В31).
-- [ ] Target-native TCP/UDP/HTTP/TLS integration matrix. NetBSD 11.1 runs (2026-11-25, QEMU VM, `--netbsd-run`):
+- [x] Target-native TCP/UDP/HTTP/TLS integration matrix. NetBSD 11.1 runs (2026-11-25, QEMU VM, `--netbsd-run`):
   `scripts/check_net_receivers.py --netbsd-run` and the net tests of the std
   suite; TLS passes `check_tls.py` on Linux, Windows under Wine and NetBSD
-  11.1; native Windows pending.
+  11.1. Native Windows (tiny11 VM, 2026-12-13): `check_net_receivers.py
+  --windows-run`, `check_tls.py --windows-run/--windows-put` and the net
+  tests of the std suite pass.
 
 ### Mathematics
 
