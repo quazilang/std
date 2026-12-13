@@ -75,7 +75,7 @@ impl Thread {
 // `join()` waits and returns its result. The closure follows the ordinary
 // capture rules. A panic on the thread is reported and ends only that thread:
 // `join()` returns `Err(ThreadError.Panicked)` after the thread's resources
-// are released (frames the panic abandoned do not run their destructors).
+// are released (the frames the panic abandoned destroy their owners, D-041).
 // A handle that goes out of scope without `join()` waits for the thread.
 // Cancellation is cooperative: `JoinHandle.cancel` sets a flag that code on
 // the thread reads with `thread.cancel_requested()`.
@@ -109,12 +109,10 @@ pub unsafe fn __thread_body(block: *u8) void {
 pub unsafe fn __thread_entry(block: *u8) *u8 {
     // A panic inside returns here instead of ending the process.
     if (__qo_isolate(__thread_body, block, __thread_tag())) {
+        // The cleanup pads of the abandoned frames already destroyed the
+        // runner closure (`__thread_body`) and the user closure
+        // (`__run_closure`) (D-041); freeing them here freed them twice.
         *((block + 24) as *i64!) = 1;
-        // The panic abandoned the frames that own the runner closure
-        // (`__thread_body`) and the user closure (`__run_closure`) before
-        // they released them.
-        core.free(*((block + 8) as **u8));
-        core.free(*(block as **u8));
     }
     ret 0;
 }
