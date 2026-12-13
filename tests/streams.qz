@@ -42,6 +42,8 @@ fn files_read_and_write_through_the_stream_traits() void {
     const copied: u64 = stream.copy(&input!, &sink!).unwrap();
     if (copied != 200000) { panic("file copy count"); }
     if (sink.contents().get(199999) != (199999 % 251) as u8) { panic("file copy content"); }
+    // Windows cannot remove a file that is still open.
+    input.close().unwrap();
     fs.remove(path).unwrap();
 }
 

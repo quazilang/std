@@ -1,10 +1,14 @@
 // Regression coverage for the compiler-backed child-process contract.
+// Tests that run Unix programs (`/usr/bin/env`, `sh`) are Unix-only; the
+// Windows side (CreateProcessW) is covered by scripts/check_windows_process.py,
+// natively in the tiny11 VM or under Wine.
 
 import std.process;
 import std.time;
 import std.process.ExitStatus;
 import std.fs;
 
+@cfg(target_family = "unix")
 @test
 fn process_spawn_waits_for_an_exact_program_path() void {
     var args: Array[str] = Array.new();
@@ -32,6 +36,7 @@ fn process_spawn_reports_execve_failure_before_returning_a_child() void {
     if (!failed) { panic("process.spawn returned a child for a missing program"); }
 }
 
+@cfg(target_family = "unix")
 @test
 fn process_try_wait_keeps_the_local_available_for_wait_or_close() void {
     var args: Array[str] = Array.new();
@@ -64,6 +69,7 @@ fn command_code(command: process.Command) i32 {
     }
 }
 
+@cfg(target_family = "unix")
 @test
 fn command_finds_programs_and_sets_directory_and_environment() void {
     // PATH lookup, working directory and an added variable.
@@ -92,6 +98,7 @@ fn command_finds_programs_and_sets_directory_and_environment() void {
     if (process.Command.new("sh").current_dir("/definitely/missing").status().is_ok()) { panic("missing directory"); }
 }
 
+@cfg(target_family = "unix")
 @test
 fn process_wait_timeout_returns_none_then_terminates() void {
     var args: Array[str] = Array.new();
@@ -118,6 +125,7 @@ fn process_wait_timeout_returns_none_then_terminates() void {
     if (!exited) { panic("a quick child must exit within the timeout"); }
 }
 
+@cfg(target_family = "unix")
 @test
 fn command_output_captures_both_streams_concurrently() void {
     const small = process.Command.new("sh").arg("-c").arg("printf hello; printf oops >&2; exit 3").output().unwrap();

@@ -21,15 +21,43 @@ fn set_and_remove_env_change_reads_and_children() void {
     if (empty.as_str() != "") { panic("an empty value read as the fallback"); }
 
     // A child started afterwards inherits the change.
-    const output = process.Command.new("sh").arg("-c").arg("printf %s \"$QZ_ENV_TEST_VALUE\"").output().unwrap();
-    if (output.stdout.len() != 6 || output.stdout.get(0) != 115) { panic("child did not inherit the variable"); }
+    const output = child_value();
+    if (output.len() != 6 || output.get(0) != 115) { panic("child did not inherit the variable"); }
 
     if (!os.remove_env(name).unwrap()) { panic("remove_env missed a set variable"); }
     if (os.env_present(name)) { panic("removed variable is still present"); }
     if (os.remove_env(name).unwrap()) { panic("removing twice reported a change"); }
-    const gone = process.Command.new("sh").arg("-c").arg("printf %s \"${{QZ_ENV_TEST_VALUE-unset}}\"").output().unwrap();
-    if (gone.stdout.len() != 5) { panic("child still saw the removed variable"); }
+    const gone = child_value();
+    if (gone.len() != 5) { panic("child still saw the removed variable"); }
     os.remove_env("QZ_ENV_TEST_EMPTY").unwrap();
+}
+
+fn bytes_of(source: &Array[u8]) Array[u8] {
+    var copy: Array[u8] = Array.new();
+    var index: usize = 0;
+    for (index < source.len()) { copy.push(source.get(index)); index = index + 1; }
+    copy
+}
+
+// What a new child process sees as `QZ_ENV_TEST_VALUE`, or `unset`.
+fn child_value() Array[u8] {
+    @cfg(target_family = "unix") {
+        const output = process.Command.new("sh").arg("-c").arg("printf %s \"${{QZ_ENV_TEST_VALUE-unset}}\"").output().unwrap();
+        ret bytes_of(&output.stdout);
+    }
+    // `cmd` leaves an unset `%NAME%` as written; `echo` ends with CRLF.
+    const output = process.Command.new("cmd.exe").arg("/c").arg("echo %QZ_ENV_TEST_VALUE%").output().unwrap();
+    var text: Array[u8] = bytes_of(&output.stdout);
+    for (text.len() > 0 && (text.get(text.len() - 1) == 10 || text.get(text.len() - 1) == 13)) {
+        const last: usize = text.len() - 1;
+        text.remove(last);
+    }
+    if (text.len() == 19 && text.get(0) == 37) {
+        var unset: Array[u8] = Array.new();
+        for byte : [117 as u8, 110, 115, 101, 116] { unset.push(byte); }
+        ret unset;
+    }
+    text
 }
 
 @test

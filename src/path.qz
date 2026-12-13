@@ -264,6 +264,18 @@ impl Path {
     }
 }
 
+// `text` with `/` written as this platform's separator (expected values of
+// paths the API builds).
+fn native(text: str) String {
+    var out: String = String.new();
+    var i: usize = 0;
+    for (i < text.len()) {
+        if (text[i:i + 1] == "/") { out.push_str(separator()); } else { out.push_str(text[i:i + 1]); }
+        i += 1;
+    }
+    out
+}
+
 fn check_name(value: Option[String], expected: str, what: str) {
     if (value.is_none()) {
         if (expected != "<none>") { panic("{what}: expected {expected}, got none"); }
@@ -304,7 +316,7 @@ fn paths_split_join_and_normalize_lexically() {
     if (Path.new("/top").parent().unwrap().as_str() != "/") { panic("parent of /top"); }
     if (Path.new("name").parent().unwrap().as_str() != "") { panic("parent of a bare name"); }
 
-    if (Path.new("a").join("b").as_str() != "a/b") { panic("join"); }
+    if (Path.new("a").join("b").as_str() != path.native("a/b").as_str()) { panic("join"); }
     if (Path.new("a/").join("b").as_str() != "a/b") { panic("join after separator"); }
     if (Path.new("a").join("/abs").as_str() != "/abs") { panic("absolute join"); }
     if (Path.new("").join("b").as_str() != "b") { panic("empty base join"); }
@@ -313,8 +325,8 @@ fn paths_split_join_and_normalize_lexically() {
     const parts: Array[String] = spaced.components();
     if (parts.len() != 4) { panic("components count"); }
 
-    if (Path.new("a/./b/../c//d").normalize().as_str() != "a/c/d") { panic("normalize"); }
-    if (Path.new("../x/../../y").normalize().as_str() != "../../y") { panic("leading dot-dot"); }
+    if (Path.new("a/./b/../c//d").normalize().as_str() != path.native("a/c/d").as_str()) { panic("normalize"); }
+    if (Path.new("../x/../../y").normalize().as_str() != path.native("../../y").as_str()) { panic("leading dot-dot"); }
     if (Path.new("/../a/..").normalize().as_str() != "/") { panic("root swallows dot-dot"); }
     if (Path.new("a/..").normalize().as_str() != ".") { panic("empty normalizes to dot"); }
 }

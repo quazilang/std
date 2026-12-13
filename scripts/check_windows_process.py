@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Check std.process on Windows (CreateProcessW) under Wine: exit codes,
+r"""Check std.process on Windows (CreateProcessW) under Wine: exit codes,
 argv quoting that CommandLineToArgvW reads back exactly, try_wait /
 terminate / close, Command PATH lookup and current_dir, process and Command
 environment changes, and spawn errors.
-Usage: check_windows_process.py QZ WINE"""
+Usage: check_windows_process.py QZ WINE
+       check_windows_process.py QZ --vm VM_PY   (real Windows: the workspace's
+       tiny11 VM driver win-vm/vm.py runs the programs from C:\qz)"""
 
 import os
 import subprocess
@@ -60,8 +62,8 @@ fn main() i32 {
     println("env read {}", os.env("QZ_PARENT", "missing"));
     const inherited = process.Command.new("cmd.exe").arg("/c").arg("echo %QZ_PARENT%").output().unwrap();
     const added = process.Command.new("cmd.exe").arg("/c").arg("echo %QZ_CHILD%").env("QZ_CHILD", "set").output().unwrap();
-    const removed = process.Command.new("cmd.exe").arg("/c").arg("echo %QZ_PARENT%").env_remove("quazi_parent").output().unwrap();
-    const replaced = process.Command.new("cmd.exe").arg("/c").arg("echo %QZ_PARENT%").env("Quazi_Parent", "replaced").output().unwrap();
+    const removed = process.Command.new("cmd.exe").arg("/c").arg("echo %QZ_PARENT%").env_remove("qz_parent").output().unwrap();
+    const replaced = process.Command.new("cmd.exe").arg("/c").arg("echo %QZ_PARENT%").env("Qz_Parent", "replaced").output().unwrap();
     println("env child {} {} {} {}", inherited.stdout.len(), added.stdout.len(), removed.stdout.len(), replaced.stdout.len());
     println("env removed {} {}", os.remove_env("QZ_PARENT").unwrap(), os.env_present("QZ_PARENT"));
     const captured = process.Command.new("cmd.exe").arg("/c").arg("echo hello& echo oops 1>&2& exit 3").output().unwrap();
@@ -85,7 +87,7 @@ C:\\windows
 command 0
 missing true
 env read inherited
-env child 11 5 16 10
+env child 11 5 13 10
 env removed true false
 output 3 7 7
 """
@@ -103,23 +105,37 @@ def build(qz, root, name, source, output):
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) == 4 and sys.argv[2] == "--vm":
+        vm = sys.argv[3]
+    elif len(sys.argv) == 3:
+        vm = None
+    else:
         sys.exit(__doc__)
-    qz, wine = str(Path(sys.argv[1]).resolve()), sys.argv[2]
+    qz = str(Path(sys.argv[1]).resolve())
     with tempfile.TemporaryDirectory(prefix="quazi-winprocess-") as directory:
         root = Path(directory)
         printer = root / "printer.exe"
         build(qz, root, "printer", ARGS_PRINTER, printer)
-        windows_printer = "Z:" + str(printer).replace("/", "\\\\")
+        if vm:
+            windows_printer = "C:\\\\qz\\\\printer.exe"
+        else:
+            windows_printer = "Z:" + str(printer).replace("/", "\\\\")
         build(qz, root, "parent", PARENT.replace("PRINTER", windows_printer), root / "parent.exe")
-        env = dict(os.environ, WINEDEBUG="-all")
-        result = subprocess.run([wine, str(root / "parent.exe")], text=True, capture_output=True,
-                                timeout=300, env=env)
+        if vm:
+            assert subprocess.run([sys.executable, vm, "put", str(printer), "C:/qz/printer.exe"]).returncode == 0
+            command, env = [sys.executable, vm, "exec", str(root / "parent.exe")], None
+        else:
+            command, env = [sys.argv[2], str(root / "parent.exe")], dict(os.environ, WINEDEBUG="-all")
+        result = subprocess.run(command, text=True, capture_output=True, timeout=300, env=env)
         output = result.stdout.replace("\r\n", "\n")
+        # `cd` prints the directory as stored on disk: Windows reports
+        # `C:\Windows`, Wine keeps the spelling it was given.
+        output = output.replace("C:\\Windows\n", "C:\\windows\n")
         assert result.returncode == 0, result.stdout + result.stderr
         assert output == EXPECTED, output
+    where = "native Windows" if vm else "Wine"
     print("PASS windows process: CreateProcessW exit codes, exact argv quoting, try_wait/terminate/close, "
-          "Command PATH lookup, current_dir and output capture, environment changes, spawn errors (Wine)")
+          f"Command PATH lookup, current_dir and output capture, environment changes, spawn errors ({where})")
 
 
 if __name__ == "__main__":

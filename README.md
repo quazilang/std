@@ -4,16 +4,16 @@ Welcome to the standard library for the **Quazi** programming language!
 
 This repository contains the core modules, abstractions, and platform-specific bindings that provide essential functionality for Quazi programs.
 
-**Plan completion: 94.7%.**
+**Plan completion: 96.3%.**
 
-**Remaining work: 5.3%.**
+**Remaining work: 3.7%.**
 
 Completion of unfinished plan items:
 
 | Plan item | Implemented requirements | Complete | Remaining |
 | --- | --- | --- | --- |
-| Filesystem / I/O | 15/16 | 93.8% | 6.2% |
-| Operating-system APIs | 9/10 | 90.0% | 10.0% |
+| Filesystem / I/O | 16/16 | 100.0% | 0.0% |
+| Operating-system APIs | 10/10 | 100.0% | 0.0% |
 | Processes | 15/16 | 93.8% | 6.2% |
 | Networking / TLS | 16/17 | 94.1% | 5.9% |
 | Mathematics | 11/11 | 100.0% | 0.0% |
@@ -23,7 +23,7 @@ Completion of unfinished plan items:
 | Serialization | 14/15 | 93.3% | 6.7% |
 | Library-wide safety / other modules | 9/9 | 100.0% | 0.0% |
 
-Counted on 2026-11-27 from the [requirement checklist](docs/PLAN_PROGRESS.md).
+Counted on 2026-12-13 from the [requirement checklist](docs/PLAN_PROGRESS.md).
 Each item has equal weight; its percentage is implemented requirements
 divided by listed requirements. The overall percentage averages those
 fractions before rounding. Pending or failing requirements receive no

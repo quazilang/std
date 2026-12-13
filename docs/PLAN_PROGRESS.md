@@ -69,10 +69,10 @@ Evidence: [src/fs.qz](../src/fs.qz).
 - [x] Directory iterator/traversal API (`read_dir` lists a directory, `walk`
   traverses depth first without following links; 2026-11-10).
 - [x] Bounded large-file reads.
-- [ ] Complete target-native large-file/partial-I/O matrix (sparse >4 GiB seek/write,
-  metadata length and 3-byte partial reads pass on Linux, on Windows under Wine and on
-  NetBSD 11.1 (2026-11-26, `--netbsd-run`) in quazistrap
-  `scripts/check_linker_matrix.py`; native Windows pending, asks В13).
+- [x] Complete target-native large-file/partial-I/O matrix (sparse >4 GiB seek/write,
+  metadata length and 3-byte partial reads pass on Linux, on Windows under Wine, on
+  NetBSD 11.1 (2026-11-26, `--netbsd-run`) and natively on Windows in the tiny11
+  VM (2026-12-13, `--windows-run`) in quazistrap `scripts/check_linker_matrix.py`).
 
 ### Operating-system APIs
 
@@ -92,9 +92,12 @@ Evidence: [src/os.qz](../src/os.qz).
   /proc/self/cmdline, Windows GetCommandLineW/CommandLineToArgvW; 2026-11-10).
 - [x] Move Unix-specific responsibilities out of portable os surface (`std.posix`:
   uid/gid, kill, umask, raw cwd, Linux envp; 2026-11-17).
-- [ ] Complete target-native OS query/error matrix. NetBSD 11.1 runs the whole
-  std suite natively (105/105 `qz test --target x86_64-netbsd --no-run`
-  runners, 2026-11-25); native Windows pending (asks В13).
+- [x] Complete target-native OS query/error matrix. NetBSD 11.1 runs the whole
+  std suite natively (108/108 `qz test --target x86_64-netbsd --no-run`
+  runners, 2026-12-13); Windows runs it natively in the tiny11 VM (103/103
+  runners of `qz test --target x86_64-windows --no-run`, 2026-12-13; the five
+  tests that start Unix programs are Unix-only and their Windows side is
+  `scripts/check_windows_process.py`, which passes natively too).
 
 ### Processes
 
@@ -129,7 +132,11 @@ Evidence: [src/process.qz](../src/process.qz).
   2026-11-17).
 - [ ] Complete target-native argv/status/termination/cleanup matrix. NetBSD 11.1 runs (2026-11-25, QEMU VM, `--netbsd-run`):
   `scripts/check_process_targets.py --netbsd-run` (Command, Child
-  try_wait/terminate/wait, args, metadata); native Windows pending.
+  try_wait/terminate/wait, args, metadata). Native Windows (tiny11 VM,
+  2026-12-13): `scripts/check_windows_process.py --vm` passes (exit codes,
+  argv quoting, try_wait/terminate/close, PATH lookup, current_dir, output
+  capture, environment); scope-exit termination of an abandoned child is not
+  yet checked on Windows.
 
 ### Networking / TLS
 

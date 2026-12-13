@@ -158,7 +158,10 @@ fn current_dir_round_trips_through_set_current_dir() void {
     if (original.as_str().is_empty()) { panic("current directory is empty"); }
     if (set_current_dir("/").is_err()) { panic("cannot change to the root directory"); }
     const root: Path = current_dir().unwrap();
-    if (root.as_str() != "/") { panic("current_dir did not report the new directory"); }
+    // Windows reports the root of the current drive (`C:\`).
+    var expected_root: bool = root.as_str() == "/";
+    @cfg(target_os = "windows") { expected_root = root.as_str().len() == 3 && root.as_str().ends_with(":\\"); }
+    if (!expected_root) { panic("current_dir did not report the new directory"); }
     if (set_current_dir("/definitely/not/a/real/directory/quazi").is_ok()) { panic("missing directory accepted"); }
     if (set_current_dir(original.as_str()).is_err()) { panic("cannot restore the original directory"); }
 }
@@ -1582,14 +1585,21 @@ fn metadata_reports_size_kind_and_time() {
     // Written within the last day (1.7e18 ns is late 2023).
     if (info.modified_unix_nanos() < 1700000000000000000) { panic("modification time"); }
     if (info.readonly()) { panic("a new file is writable"); }
-    chmod(path, 292).unwrap();
-    if (!metadata(path).unwrap().readonly()) { panic("0444 is read-only"); }
     const directory: Metadata = metadata("/tmp").unwrap();
     if (!directory.is_dir()) { panic("directory metadata"); }
-    symlink(path, "/tmp/quazi_fs_metadata_link").unwrap();
-    if (!symlink_metadata("/tmp/quazi_fs_metadata_link").unwrap().is_symlink()) { panic("symlink_metadata"); }
-    if (!metadata("/tmp/quazi_fs_metadata_link").unwrap().is_file()) { panic("metadata follows links"); }
-    remove("/tmp/quazi_fs_metadata_link").unwrap();
+    @cfg(target_family = "unix") {
+        chmod(path, 292).unwrap();
+        if (!metadata(path).unwrap().readonly()) { panic("0444 is read-only"); }
+        symlink(path, "/tmp/quazi_fs_metadata_link").unwrap();
+        if (!symlink_metadata("/tmp/quazi_fs_metadata_link").unwrap().is_symlink()) { panic("symlink_metadata"); }
+        if (!metadata("/tmp/quazi_fs_metadata_link").unwrap().is_file()) { panic("metadata follows links"); }
+        remove("/tmp/quazi_fs_metadata_link").unwrap();
+    }
+    // Documented: Windows has no Unix permission bits or symbolic links here.
+    @cfg(target_os = "windows") {
+        if (!match chmod(path, 292) { Err(FsError.Unsupported): true, _: false }) { panic("chmod on Windows"); }
+        if (!match symlink(path, "/tmp/quazi_fs_metadata_link") { Err(FsError.Unsupported): true, _: false }) { panic("symlink on Windows"); }
+    }
     remove(path).unwrap();
     const missing = metadata("/tmp/quazi_fs_metadata_absent");
     if (!match missing { Err(FsError.NotFound): true, _: false }) { panic("NotFound"); }
@@ -1603,8 +1613,13 @@ fn walk_lists_nested_entries_without_following_links() {
     mkdir("/tmp/quazi_fs_walk_test/a/b").unwrap();
     var file = File.create("/tmp/quazi_fs_walk_test/a/b/deep.txt").unwrap();
     file.close();
-    // A link back to the root must not be descended into.
-    symlink(root, "/tmp/quazi_fs_walk_test/a/loop").unwrap();
+    // A link back to the root must not be descended into (Unix: Windows
+    // has no `symlink`).
+    var links: usize = 0;
+    @cfg(target_family = "unix") {
+        symlink(root, "/tmp/quazi_fs_walk_test/a/loop").unwrap();
+        links = 1;
+    }
     var entries: Array[Path] = walk(root).unwrap();
     const total: usize = entries.len();
     var expected: usize = 0;
@@ -1616,8 +1631,8 @@ fn walk_lists_nested_entries_without_following_links() {
             expected = expected + 1;
         }
     }
-    if (total != 4 || expected != 4) { panic("walk entries"); }
-    remove("/tmp/quazi_fs_walk_test/a/loop").unwrap();
+    if (total != 3 + links || expected != 3 + links) { panic("walk entries"); }
+    if (links == 1) { remove("/tmp/quazi_fs_walk_test/a/loop").unwrap(); }
     remove("/tmp/quazi_fs_walk_test/a/b/deep.txt").unwrap();
     rmdir("/tmp/quazi_fs_walk_test/a/b").unwrap();
     rmdir("/tmp/quazi_fs_walk_test/a").unwrap();
@@ -1633,7 +1648,7 @@ fn buffered_writer_and_line_reader_round_trip() {
         writer.write_str(line.as_str()).unwrap();
     }
     writer.write_str("crlf\r\nlast without newline").unwrap();
-    writer.flush().unwrap();
+    writer.close().unwrap();
     var reader = LineReader.open(path).unwrap();
     var count: usize = 0;
     var total_bytes: usize = 0;
@@ -1648,6 +1663,8 @@ fn buffered_writer_and_line_reader_round_trip() {
     }
     if (count != 20002) { panic("line count {count}"); }
     if (last.as_str() != "last without newline") { panic("last line {last}"); }
+    // Windows cannot remove a file that is still open.
+    reader.close().unwrap();
     remove(path).unwrap();
 }
 
@@ -1657,7 +1674,14 @@ fn read_dir_entries_iterate_with_types_and_paths() {
     create_dir_all(root).unwrap();
     if (!create_dir_all(root).is_ok()) { panic("create_dir_all must accept an existing tree"); }
     write("/tmp/quazi_fs_read_dir_entries/a/notes.txt", "hello").unwrap();
-    symlink("/tmp/quazi_fs_read_dir_entries/a/notes.txt", "/tmp/quazi_fs_read_dir_entries/a/link").unwrap();
+    var expected_links: usize = 0;
+    @cfg(target_family = "unix") {
+        symlink("/tmp/quazi_fs_read_dir_entries/a/notes.txt", "/tmp/quazi_fs_read_dir_entries/a/link").unwrap();
+        expected_links = 1;
+    }
+    // Entry paths join the listed directory with this platform's separator.
+    var notes_path: String = String.from("/tmp/quazi_fs_read_dir_entries/a/notes.txt");
+    @cfg(target_os = "windows") { notes_path = String.from("/tmp/quazi_fs_read_dir_entries/a\\notes.txt"); }
     var files: usize = 0;
     var dirs: usize = 0;
     var links: usize = 0;
@@ -1667,22 +1691,29 @@ fn read_dir_entries_iterate_with_types_and_paths() {
         if (entry.is_file()) {
             files = files + 1;
             if (entry.name() != "notes.txt") { panic("file name"); }
-            if (entry.path().as_str() != "/tmp/quazi_fs_read_dir_entries/a/notes.txt") { panic("entry path"); }
+            if (entry.path().as_str() != notes_path.as_str()) { panic("entry path {entry.path().as_str()}"); }
             if (entry.metadata().unwrap().len() != 5) { panic("entry metadata"); }
         }
         if (entry.is_dir()) { dirs = dirs + 1; }
         if (entry.is_symlink()) { links = links + 1; }
     }
-    if (seen != 3 || files != 1 || dirs != 1 || links != 1) { panic("entry kinds"); }
+    if (seen != 2 + expected_links || files != 1 || dirs != 1 || links != expected_links) { panic("entry kinds"); }
     if (!is_dir("/tmp/quazi_fs_read_dir_entries/a/b") || is_file("/tmp/quazi_fs_read_dir_entries/a/b")) { panic("is_dir"); }
-    if (!is_file("/tmp/quazi_fs_read_dir_entries/a/link") || !is_symlink("/tmp/quazi_fs_read_dir_entries/a/link")) { panic("link checks"); }
-    const real = canonicalize("/tmp/quazi_fs_read_dir_entries/a/b/../link").unwrap();
-    if (real.as_str() != "/tmp/quazi_fs_read_dir_entries/a/notes.txt") { panic("canonicalize {real.as_str()}"); }
+    @cfg(target_family = "unix") {
+        if (!is_file("/tmp/quazi_fs_read_dir_entries/a/link") || !is_symlink("/tmp/quazi_fs_read_dir_entries/a/link")) { panic("link checks"); }
+        const real = canonicalize("/tmp/quazi_fs_read_dir_entries/a/b/../link").unwrap();
+        if (real.as_str() != "/tmp/quazi_fs_read_dir_entries/a/notes.txt") { panic("canonicalize {real.as_str()}"); }
+        remove("/tmp/quazi_fs_read_dir_entries/a/link").unwrap();
+    }
+    // Windows reports the absolute path with its drive and `\`.
+    @cfg(target_os = "windows") {
+        const real = canonicalize("/tmp/quazi_fs_read_dir_entries/a/b/../notes.txt").unwrap();
+        if (!real.as_str().ends_with(":\\tmp\\quazi_fs_read_dir_entries\\a\\notes.txt")) { panic("canonicalize {real.as_str()}"); }
+    }
     if (canonicalize("/tmp/quazi_fs_read_dir_entries/missing").is_ok()) { panic("canonicalize of a missing path"); }
     const renamed = Path.new("/tmp/report.tar.gz").with_extension("zip");
     if (renamed.as_str() != "/tmp/report.tar.zip") { panic("with_extension"); }
     if (!Path.new("/tmp/a/b").starts_with("/tmp/a") || Path.new("/tmp/ab").starts_with("/tmp/a")) { panic("starts_with"); }
-    remove("/tmp/quazi_fs_read_dir_entries/a/link").unwrap();
     remove("/tmp/quazi_fs_read_dir_entries/a/notes.txt").unwrap();
     rmdir("/tmp/quazi_fs_read_dir_entries/a/b").unwrap();
     rmdir("/tmp/quazi_fs_read_dir_entries/a").unwrap();
