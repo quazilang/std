@@ -4,9 +4,9 @@ Welcome to the standard library for the **Quazi** programming language!
 
 This repository contains the core modules, abstractions, and platform-specific bindings that provide essential functionality for Quazi programs.
 
-**Plan completion: 99.3%.**
+**Plan completion: 100.0%.**
 
-**Remaining work: 0.7%.**
+**Remaining work: 0.0%.**
 
 Completion of unfinished plan items:
 
@@ -20,7 +20,7 @@ Completion of unfinished plan items:
 | Panic handling | 10/10 | 100.0% | 0.0% |
 | Concurrency | 12/12 | 100.0% | 0.0% |
 | Time | 19/19 | 100.0% | 0.0% |
-| Serialization | 14/15 | 93.3% | 6.7% |
+| Serialization | 15/15 | 100.0% | 0.0% |
 | Library-wide safety / other modules | 9/9 | 100.0% | 0.0% |
 
 Counted on 2026-12-13 from the [requirement checklist](docs/PLAN_PROGRESS.md).
@@ -35,6 +35,17 @@ TCP and UDP cases that need local sockets. `scripts/check_tls.py` runs the
 TLS client against a local TLS server (trusted and untrusted certificates,
 wrong host name, truncation); with `--wine` it runs the Windows (Schannel) client
 under Wine too.
+
+Native Windows (2026-12-13, the workspace's tiny11 VM): every `qz test`
+runner passes (`qz test --target x86_64-windows --no-run`; tests that start
+Unix programs are Unix-only), and the target matrices pass with
+`--windows-run`: `check_tls.py`, `check_net_receivers.py`,
+`check_thread_isolation.py`, `check_windows_process.py --vm`, and in
+quazistrap `check_linker_matrix.py` and `check_deserialize.py`.
+
+The checklist is complete, but pending compiler decisions still require std
+changes: method visibility (D-042), `Copy` fixed arrays (D-045) and copying
+slices (D-043, which also changes `text[a:b]`).
 
 The public API follows one convention per concern since 2026-11-26
 (maintainer answer В35А): end of input is `Err(EndOfInput)`, error

@@ -311,10 +311,11 @@ Evidence: [src/codec.qz](../src/codec.qz).
 - [x] Finalize missing/unknown/duplicate/default decode policy (maintainer
   answer В19В: unknown, duplicate and missing keys are errors; `Option`
   fields default to `None`; `object_fields_reject_unknown_and_duplicate_keys`).
-- [ ] Complete source/QZI/target-native codec regression matrix (source, QZI
+- [x] Complete source/QZI/target-native codec regression matrix (source, QZI
   without sources, COFF and Windows under Wine pass in quazistrap
   `scripts/check_deserialize.py --wine`; NetBSD 11.1 runs with `--netbsd-run`
-  (2026-11-25, after a codegen use-after-free fix); real Windows pending).
+  (2026-11-25, after a codegen use-after-free fix); real Windows passes with
+  `--windows-run` in the tiny11 VM, 2026-12-13).
 
 ### Library-wide safety / other modules
 
