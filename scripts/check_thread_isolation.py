@@ -12,7 +12,9 @@ fatal panics, and a panic inside a thread's panic report aborts.
 
 Runs with the libc-free clone runtime, with pthreads (`libc = true`) and
 under `qz run --jit`; concurrent panics must neither deadlock nor leak.
-With `--wine`, the programs also run as Windows executables under Wine;
+With `--wine`, the programs also run as Windows executables under Wine, and
+with `--windows-run CMD` on a real Windows machine (the workspace's tiny11
+VM: `--windows-run "python3 win-vm/vm.py exec"`);
 with `--netbsd-run CMD` (a command prefix that runs a NetBSD executable,
 for example on a NetBSD machine over ssh) they run on NetBSD (pthreads).
 Without it NetBSD objects must still build.
@@ -229,7 +231,7 @@ def peak_kib(binary, cwd):
     return result, int(result.stderr.strip().splitlines()[-1])
 
 
-def check(qz, root, wine=None, netbsd_run=None):
+def check(qz, root, wine=None, netbsd_run=None, windows_run=None):
     for libc in (False, True):
         case, binary = build(qz, root, f"lifecycle_{'libc' if libc else 'clone'}", LIFECYCLE, libc)
         if libc:
@@ -283,7 +285,10 @@ def check(qz, root, wine=None, netbsd_run=None):
     print("PASS Channel[T] between OS threads: 2 producers, 1 consumer, owned Strings, flat memory")
 
     if wine:
-        check_windows(qz, root, wine)
+        check_windows(qz, root, [str(wine)], dict(os.environ, WINEDEBUG="-all",
+                                                  WINEPREFIX=str(root / "wineprefix")), "under Wine")
+    if windows_run:
+        check_windows(qz, root, windows_run, None, "natively")
     if netbsd_run:
         check_netbsd(qz, root, netbsd_run)
 
@@ -297,14 +302,14 @@ def check(qz, root, wine=None, netbsd_run=None):
     print("PASS thread lifecycle objects build for Windows and NetBSD (not run here)")
 
 
-def check_windows(qz, root, wine):
-    """The same programs as Windows PE32+ executables under Wine."""
-    environment = dict(os.environ, WINEDEBUG="-all", WINEPREFIX=str(root / "wineprefix"))
+def check_windows(qz, root, runner, environment, where):
+    """The same programs as Windows PE32+ executables, run by `runner` (Wine
+    or a command prefix that runs them on a real Windows machine)."""
 
     def windows(name, source):
         case, binary = build(qz, root, f"win_{name}", source, extra=("--target", "x86_64-windows"))
         exe = binary.rename(case / "program.exe")
-        result = subprocess.run([str(wine), str(exe)], cwd=case, text=True, capture_output=True,
+        result = subprocess.run([*runner, str(exe)], cwd=case, text=True, capture_output=True,
                                 timeout=600, env=environment)
         result.stdout = result.stdout.replace("\r\n", "\n")
         result.stderr = result.stderr.replace("\r\n", "\n")
@@ -319,7 +324,7 @@ def check_windows(qz, root, wine):
     assert result.stderr.count("thread panicked at '") == 1200
     result = windows("channels", CHANNELS)
     assert result.returncode == 0 and result.stdout == "sent 4000 total 25780\n", (result.returncode, result.stdout)
-    print("PASS Windows under Wine: lifecycle, handler, 1200 concurrent panics, channels")
+    print(f"PASS Windows {where}: lifecycle, handler, 1200 concurrent panics, channels")
 
 
 def check_netbsd(qz, root, netbsd_run):
@@ -348,10 +353,13 @@ def main():
     parser.add_argument("--qz", type=Path, required=True, help="matching compiler executable")
     parser.add_argument("--wine", type=Path, help="Wine executable for the Windows column")
     parser.add_argument("--netbsd-run", help="command prefix that runs a NetBSD executable")
+    parser.add_argument("--windows-run", help="command prefix that runs a Windows executable "
+                        "on a real Windows machine")
     args = parser.parse_args()
     netbsd_run = shlex.split(args.netbsd_run) if args.netbsd_run else None
+    windows_run = shlex.split(args.windows_run) if args.windows_run else None
     with tempfile.TemporaryDirectory() as directory:
-        check(args.qz.resolve(), Path(directory), args.wine, netbsd_run)
+        check(args.qz.resolve(), Path(directory), args.wine, netbsd_run, windows_run)
 
 
 if __name__ == "__main__":

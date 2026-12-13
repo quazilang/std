@@ -216,7 +216,10 @@ Evidence: companion compiler `quazistrap/prelude/src/panic.qz` and its panic-han
   reported and returned by `join()` as `Err(ThreadError.Panicked)`; custom
   handlers run only for fatal panics; `scripts/check_thread_isolation.py`,
   2026-11-19, D-007/В29А).
-- [ ] Target-native custom-handler lifecycle regressions.
+- [x] Target-native custom-handler lifecycle regressions (the handler runs
+  only for the fatal main-thread panic: `scripts/check_thread_isolation.py`
+  on Linux, Windows under Wine, NetBSD 11.1 `--netbsd-run` and natively on
+  Windows in the tiny11 VM `--windows-run`, 2026-12-13).
 - [x] Resolve the remaining D-006 panic policy (maintainer answer В28,
   2026-11-18; OS-thread panics stay with D-007 under Concurrency).
 
@@ -243,9 +246,10 @@ Evidence: [src/thread.qz](../src/thread.qz),
   `scripts/check_thread_isolation.py --wine`).
 - [x] Structured automatic joining/cleanup (a dropped `JoinHandle` joins its
   thread and drops a finished result, 2026-11-19).
-- [ ] Target-native lifetime/failure/synchronization matrix. NetBSD 11.1 runs (2026-11-25, QEMU VM, `--netbsd-run`):
+- [x] Target-native lifetime/failure/synchronization matrix. NetBSD 11.1 runs (2026-11-25, QEMU VM, `--netbsd-run`):
   `scripts/check_thread_isolation.py --netbsd-run` (lifecycle, handler, 1200
-  concurrent panics, channels); native Windows pending.
+  concurrent panics, channels); native Windows passes the same programs
+  (`--windows-run`, tiny11 VM, 2026-12-13).
 - [x] Finalize D-007 model and terminology (2026-11-30,
   [D-036](https://github.com/quazilang/quazistrap/blob/main/docs/decisions/thread-transfer.md)
   implemented: inferred `Transfer`, `spawn[T: Transfer]`, `JoinHandle[T: Transfer]`,
