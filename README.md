@@ -4,9 +4,9 @@ Welcome to the standard library for the **Quazi** programming language!
 
 This repository contains the core modules, abstractions, and platform-specific bindings that provide essential functionality for Quazi programs.
 
-**Plan completion: 96.3%.**
+**Plan completion: 96.9%.**
 
-**Remaining work: 3.7%.**
+**Remaining work: 3.1%.**
 
 Completion of unfinished plan items:
 
@@ -14,7 +14,7 @@ Completion of unfinished plan items:
 | --- | --- | --- | --- |
 | Filesystem / I/O | 16/16 | 100.0% | 0.0% |
 | Operating-system APIs | 10/10 | 100.0% | 0.0% |
-| Processes | 15/16 | 93.8% | 6.2% |
+| Processes | 16/16 | 100.0% | 0.0% |
 | Networking / TLS | 16/17 | 94.1% | 5.9% |
 | Mathematics | 11/11 | 100.0% | 0.0% |
 | Panic handling | 9/10 | 90.0% | 10.0% |

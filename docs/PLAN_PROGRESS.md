@@ -130,13 +130,14 @@ Evidence: [src/process.qz](../src/process.qz).
 - [x] Automatic Child scope cleanup (`Child.free` closes an abandoned child:
   terminate and reap; `abandoned_child_is_terminated_and_reaped_at_scope_exit`,
   2026-11-17).
-- [ ] Complete target-native argv/status/termination/cleanup matrix. NetBSD 11.1 runs (2026-11-25, QEMU VM, `--netbsd-run`):
+- [x] Complete target-native argv/status/termination/cleanup matrix. NetBSD 11.1 runs (2026-11-25, QEMU VM, `--netbsd-run`):
   `scripts/check_process_targets.py --netbsd-run` (Command, Child
   try_wait/terminate/wait, args, metadata). Native Windows (tiny11 VM,
   2026-12-13): `scripts/check_windows_process.py --vm` passes (exit codes,
   argv quoting, try_wait/terminate/close, PATH lookup, current_dir, output
-  capture, environment); scope-exit termination of an abandoned child is not
-  yet checked on Windows.
+  capture, environment), and `abandoned_child_is_terminated_and_reaped_at_scope_exit`
+  checks through `OpenProcess`/`WaitForSingleObject` that scope cleanup
+  terminated the child.
 
 ### Networking / TLS
 

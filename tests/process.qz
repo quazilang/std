@@ -161,7 +161,51 @@ fn abandoned_child_is_terminated_and_reaped_at_scope_exit() void {
         const proc_path: String = "/proc/{pid}";
         if (fs.exists(proc_path.as_str())) { panic("abandoned child is still alive or unreaped"); }
     }
+    @cfg(target_os = "windows") {
+        const pid: u32 = abandoned_windows_sleeper_pid();
+        if (pid == 0) { panic("spawned child has no pid"); }
+        // SYNCHRONIZE: a live process does not signal; a terminated one
+        // signals at once, or is gone with its last handle.
+        var signalled: bool = true;
+        unsafe {
+            const process_handle: usize = open_process(1048576, 0, pid);
+            if (process_handle != 0) {
+                signalled = wait_for_single_object(process_handle, 0) == 0;
+                close_handle(process_handle);
+            }
+        }
+        if (!signalled) { panic("abandoned child is still running"); }
+    }
 }
+
+// Start a long-running child and return its process id; the Child leaves
+// scope here.
+@cfg(target_os = "windows")
+fn abandoned_windows_sleeper_pid() u32 {
+    var args: Array[str] = Array.new();
+    args.push("/c");
+    args.push("ping -n 30 127.0.0.1 >nul");
+    const child: process.Child = match process.spawn("C:\\windows\\system32\\cmd.exe", args) {
+        Ok(value): value,
+        Err(_): panic("process.spawn failed for cmd.exe"),
+    };
+    var pid: u32 = 0;
+    unsafe { pid = get_process_id(child.handle()); }
+    ret pid;
+}
+
+@cfg(target_os = "windows")
+@api("GetProcessId")
+unsafe fn get_process_id(process: usize) u32;
+@cfg(target_os = "windows")
+@api("OpenProcess")
+unsafe fn open_process(access: u32, inherit: i32, pid: u32) usize;
+@cfg(target_os = "windows")
+@api("WaitForSingleObject")
+unsafe fn wait_for_single_object(handle: usize, ms: u32) u32;
+@cfg(target_os = "windows")
+@api("CloseHandle")
+unsafe fn close_handle(handle: usize) i32;
 
 @test
 fn removed_path_is_not_searched_and_env_clear_wins() void {
