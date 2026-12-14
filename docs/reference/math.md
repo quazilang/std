@@ -1,9 +1,17 @@
 # `std.math`
 
-Portable dependency-free f64 mathematics.
+std.math — portable, dependency-free mathematics.
 
-These routines are implemented in Quazi, so importing std.math never pulls
-in libc or libm. Trigonometric inputs and outputs use radians.
+Integer helpers: `gcd`, `lcm`, `factorial`, permutations and combinations.
+Floating-point (`f64`): rounding, interpolation, degree/radian conversion,
+square and cube roots, `hypot`, trigonometric and hyperbolic functions,
+exponentials, logarithms and powers. Angles are in radians unless converted
+explicitly.
+
+The routines are written in Quazi, so importing `std.math` never pulls in
+libc or libm. They are accurate approximations, not correctly rounded
+replacements for a scientific library; measured error bounds are in
+`docs/MATH_ACCURACY.md`.
 
 ## Contents
 

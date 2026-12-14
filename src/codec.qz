@@ -1,4 +1,25 @@
 // std.codec — typed serialization contracts built on JSON wire codecs.
+//
+// Bounded decoders cover `bool`, every integer width, `f32`, `f64` and owned
+// `String`; each has a `_with_limits` form. The module also holds the helpers
+// behind `@derive(Serialize, Deserialize)`: scalars, `String`, nested structs,
+// `Option` and `Array` fields. Derived enums use externally tagged JSON
+// (`"Unit"`, `{"Variant": payload}`), with optional `@serde` keys per variant
+// (`"name"`, `"*:name"`, `"json:name"`).
+//
+// ```quazi
+// import std.codec;
+//
+// fn main() i32 {
+//     const enabled: bool = codec.decode_bool("true").unwrap();
+//     const count: i64 = codec.decode_i64("42").unwrap();
+//     const name: String = codec.decode_string("\"Ada\"").unwrap();
+//     if (!enabled || count != 42 || name.as_str() != "Ada") { ret 1; }
+//     ret 0;
+// }
+// ```
+//
+// Maps and dynamic JSON trees are not supported.
 import std.core;
 import std.json;
 import std.json.JsonError;

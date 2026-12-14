@@ -6,6 +6,31 @@ Fixed-width Quazi integers keep their normal meaning. These aliases document
 that a value crosses the C ABI. Platform-width differences are selected at
 source compilation; the resulting QZI still carries target-neutral ABI data.
 
+The module provides per-target C type aliases (`c_int`, `c_long`, `c_size`,
+`c_void` and related types), the `unsafe` typed `nullptr[T]()`, the
+borrowed `CStr` and the owned `CString`. Foreign calls stay explicit and
+`unsafe`; calling a C library function such as `puts` needs that library
+linked (`[target.x86_64-linux.link] libc = true` in `quazi.toml`):
+
+```quazi
+import std.ffi.*;
+
+@api("puts")
+unsafe fn puts(text: *c_char) c_int;
+
+fn main() void {
+    var text = CString.try_from(b"hello from Quazi").unwrap();
+    unsafe { puts(text.as_ptr()); }
+}
+```
+
+`CString.try_from(bytes)` rejects an embedded NUL and reports allocation
+failure, then appends the C terminator; a `CString` is freed when its scope
+ends. `unsafe CString.from_unchecked(str)` accepts a string the caller knows
+to be NUL-free. `unsafe CStr.from_ptr` borrows a foreign pointer without
+taking ownership. Converting a borrowed C string to UTF-8 is explicit: no
+implicit conversion happens at the ABI boundary.
+
 ## Contents
 
 - [Functions](#functions)

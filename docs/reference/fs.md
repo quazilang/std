@@ -2,9 +2,24 @@
 
 std.fs — cross-platform file-system operations for Linux, Windows and NetBSD.
 
-File owns its operating-system handle. Whole-program destruction analysis
-finds File.free and inserts it on every lexical exit, including early return.
-Application code normally never calls close/free explicitly.
+`File` owns its operating-system handle and is closed on every exit from its
+scope, including early returns; call `close()` only to release it earlier.
+Whole-file reads return an owned string:
+
+```quazi
+import std.fs;
+
+fn load() Result[String, fs.FsError] {
+    const text: String = fs.read_to_string("settings.txt")?;
+    ret Ok(text);
+}
+```
+
+`read_dir` lists the entries of a directory (without `.` and `..`), `walk`
+traverses a tree depth first without following links, and `metadata`
+reports length, file type, read-only flag and modification time. Paths are
+`std.path.Path`. Linux uses direct system calls, NetBSD its libc and Windows
+Win32 handles; nothing shells out.
 
 ## Contents
 

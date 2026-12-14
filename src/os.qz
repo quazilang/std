@@ -1,6 +1,23 @@
-// std.os — operating system abstractions
-// Cross-platform: uses core intrinsics (void.*) where possible,
-// falls back to linux.* for Linux-specific calls.
+// std.os — operating-system information and process environment.
+//
+// Portable queries: `env`, `name`, `hostname`, `version`, `cpu_name`, `shell`,
+// `terminal`, `memory_total` and `memory_available`. Returned strings are
+// owned and freed automatically.
+//
+// ```quazi
+// import std.io;
+// import std.os;
+//
+// fn main() i32 {
+//     io.println("{} on {}", os.hostname().as_str(), os.name());
+//     ret 0;
+// }
+// ```
+//
+// On Linux these read kernel state through system calls; on Windows they use
+// CPUID, shared kernel data, process snapshots and Win32. No shell commands
+// are executed. Unix-only facilities (signals, umask, user identities) live in
+// `std.posix`.
 import std.core;
 import std.linux;
 @cfg(target_os = "netbsd")

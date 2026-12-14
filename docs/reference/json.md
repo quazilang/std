@@ -1,8 +1,28 @@
 # `std.json`
 
-std.json — bounded validation primitives for JSON text.
-This initial module deliberately validates syntax without constructing a
-dynamic value tree; typed decoding is supplied by derived codecs later.
+std.json — bounded validation and encoding of JSON text.
+
+The module validates untrusted JSON without building a value tree, emits
+scalar JSON tokens, decodes JSON strings with limits and extracts top-level
+object fields and array elements. Typed decoding of whole values is in
+`std.codec`.
+
+```quazi
+import std.json;
+
+fn main() i32 {
+    const name: String = json.quote("Ada\nLovelace");
+    if (json.validate_with_limits(name.as_str(), 1024, 8).is_err()) {
+        ret 1;
+    }
+    ret 0;
+}
+```
+
+`validate_with_limits(source, max_input, max_depth)` rejects oversized
+input, excessive nesting, malformed strings and numbers, and trailing data.
+`quote` returns exactly one JSON string token, escaping quotes, backslashes
+and control characters; `boolean` and `null` emit the literal tokens.
 
 ## Contents
 

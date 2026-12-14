@@ -1,5 +1,25 @@
-// std.io — console I/O
-// UTF-8 contract: all str/&str parameters are valid UTF-8.
+// std.io — console input and output.
+//
+// UTF-8 contract: all `str`/`&str` parameters are valid UTF-8. Input returns
+// owned, UTF-8-validated strings and makes failure explicit:
+//
+// ```quazi
+// import std.io;
+//
+// fn main() i32 {
+//     const line: String = io.readln().unwrap();
+//     io.println("you entered: {}", line.as_str());
+//     ret 0;
+// }
+// ```
+//
+// `read`, `readln` and `readkey` return `Result[String, ReadError]`. Byte
+// writes take `bytes` and use its exact stored length; raw pointer reads and
+// writes are `unsafe`.
+//
+// On Windows, stdout and stderr connected to a console are converted from
+// UTF-8 to UTF-16 and written with `WriteConsoleW`; redirected files and pipes
+// keep UTF-8 bytes. Unicode output does not depend on the active code page.
 
 import std.core.write as raw_write;
 import std.core.write_bytes as raw_write_bytes;
