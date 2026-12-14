@@ -4,31 +4,7 @@ Welcome to the standard library for the **Quazi** programming language!
 
 This repository contains the core modules, abstractions, and platform-specific bindings that provide essential functionality for Quazi programs.
 
-**Plan completion: 100.0%.**
-
-**Remaining work: 0.0%.**
-
-Completion of unfinished plan items:
-
-| Plan item | Implemented requirements | Complete | Remaining |
-| --- | --- | --- | --- |
-| Filesystem / I/O | 16/16 | 100.0% | 0.0% |
-| Operating-system APIs | 10/10 | 100.0% | 0.0% |
-| Processes | 16/16 | 100.0% | 0.0% |
-| Networking / TLS | 17/17 | 100.0% | 0.0% |
-| Mathematics | 11/11 | 100.0% | 0.0% |
-| Panic handling | 10/10 | 100.0% | 0.0% |
-| Concurrency | 12/12 | 100.0% | 0.0% |
-| Time | 19/19 | 100.0% | 0.0% |
-| Serialization | 15/15 | 100.0% | 0.0% |
-| Library-wide safety / other modules | 9/9 | 100.0% | 0.0% |
-
-Counted on 2026-12-13 from the [requirement checklist](docs/PLAN_PROGRESS.md).
-Each item has equal weight; its percentage is implemented requirements
-divided by listed requirements. The overall percentage averages those
-fractions before rounding. Pending or failing requirements receive no
-credit. These figures measure checklist coverage, not remaining effort
-or production readiness.
+The [requirement checklist](docs/PLAN_PROGRESS.md) is complete.
 
 On Linux, `qz test` passes all 111 standard-library tests, including the
 TCP and UDP cases that need local sockets. `scripts/check_tls.py` runs the
@@ -43,9 +19,9 @@ Unix programs are Unix-only), and the target matrices pass with
 `check_thread_isolation.py`, `check_windows_process.py --vm`, and in
 quazistrap `check_linker_matrix.py` and `check_deserialize.py`.
 
-The checklist is complete, but pending compiler decisions still require std
-changes: method visibility (D-042), `Copy` fixed arrays (D-045) and copying
-slices (D-043, which also changes `text[a:b]`).
+Method visibility (D-042) and `Copy` fixed arrays (D-045) needed no std
+changes. Copying slices (D-043, which also changes `text[a:b]`) may still
+require std changes once the compiler implements it.
 
 The public API follows one convention per concern since 2026-11-26
 (maintainer answer В35А): end of input is `Err(EndOfInput)`, error
