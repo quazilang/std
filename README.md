@@ -6,30 +6,6 @@ This repository contains the core modules, abstractions, and platform-specific b
 
 The [requirement checklist](docs/PLAN_PROGRESS.md) is complete.
 
-On Linux, `qz test` passes all 111 standard-library tests, including the
-TCP and UDP cases that need local sockets. `scripts/check_tls.py` runs the
-TLS client against a local TLS server (trusted and untrusted certificates,
-wrong host name, truncation); with `--wine` it runs the Windows (Schannel) client
-under Wine too.
-
-Native Windows (2026-12-13, the workspace's tiny11 VM): every `qz test`
-runner passes (`qz test --target x86_64-windows --no-run`; tests that start
-Unix programs are Unix-only), and the target matrices pass with
-`--windows-run`: `check_tls.py`, `check_net_receivers.py`,
-`check_thread_isolation.py`, `check_windows_process.py --vm`, and in
-quazistrap `check_linker_matrix.py` and `check_deserialize.py`.
-
-Method visibility (D-042) and `Copy` fixed arrays (D-045) needed no std
-changes. Copying slices (D-043, which also changes `text[a:b]`) may still
-require std changes once the compiler implements it.
-
-The public API follows one convention per concern since 2026-11-26
-(maintainer answer В35А): end of input is `Err(EndOfInput)`, error
-`message()` returns `str`, paths are `Path`, every scalar decoder has a
-`_with_limits` form. See the
-[migration note](https://github.com/quazilang/quazistrap/blob/main/docs/migrations/std-api-unification.md)
-(`stream.BufWriter` flushes when dropped, D-028).
-
 ## Modules Overview
 
 Every public function, type and method is listed with its signature and

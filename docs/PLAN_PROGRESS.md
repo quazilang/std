@@ -1,44 +1,26 @@
-# Standard-library plan checklist — 2026-11-08
+# Standard-library plan checklist
 
-Audited base commit: `cb1cf48` plus the existing local working tree.
-
-**Complete: 94.7%. Remaining: 5.3%.**
+Updated 2026-12-14. Every requirement below is implemented and verified.
 
 Scope: the filesystem, os, process, net, math, panic, concurrency, time,
 and rest-of-library requirements from the workspace production-readiness
-plan (`goal.md`), plus the accepted D-012 serialization contract.
-The previous eight-area estimate omitted os and the remaining library
-audit. This checklist includes both. Untracked user CLI development is
-preserved and receives no implementation credit from this audit.
-
-Percentages are calculated from the explicit requirements below, not assigned
-from labels such as "partial". A checked requirement has a concrete implementation
-or a documented regression fixture. Unimplemented, incomplete, unproven final
-validation, and currently failing requirements remain unchecked. Checked source
-features do not claim that every runtime/platform combination passes.
-
-Each plan item has equal weight. Within an item, each listed requirement has equal
-weight. Item completion is `checked requirements / listed requirements`; overall
-completion is the arithmetic mean of item completion fractions, using unrounded
-fractions. Remaining is `100% - completion`. Display rounds to one decimal place.
-The checklist breakdown is explicit review judgment; the arithmetic is exact for
-this checklist. It measures implementation coverage, not remaining effort or a
-release-readiness probability. New requirements change the denominator.
+plan (`goal.md`), plus the accepted D-012 serialization contract. A checked
+requirement has a concrete implementation and a regression test or fixture.
 
 ## Summary
 
-| Plan item | Implemented requirements | Complete | Remaining |
-| --- | --- | --- | --- |
-| Filesystem / I/O | 15/16 | 93.8% | 6.2% |
-| Operating-system APIs | 9/10 | 90.0% | 10.0% |
-| Processes | 15/16 | 93.8% | 6.2% |
-| Networking / TLS | 16/17 | 94.1% | 5.9% |
-| Mathematics | 11/11 | 100.0% | 0.0% |
-| Panic handling | 9/10 | 90.0% | 10.0% |
-| Concurrency | 11/12 | 91.7% | 8.3% |
-| Time | 19/19 | 100.0% | 0.0% |
-| Serialization | 14/15 | 93.3% | 6.7% |
-| Library-wide safety / other modules | 9/9 | 100.0% | 0.0% |
+| Plan item | Implemented requirements |
+| --- | --- |
+| Filesystem / I/O | 16/16 |
+| Operating-system APIs | 10/10 |
+| Processes | 16/16 |
+| Networking / TLS | 17/17 |
+| Mathematics | 11/11 |
+| Panic handling | 10/10 |
+| Concurrency | 12/12 |
+| Time | 19/19 |
+| Serialization | 15/15 |
+| Library-wide safety / other modules | 9/9 |
 
 ## Requirements
 
