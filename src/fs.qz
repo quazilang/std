@@ -1243,11 +1243,11 @@ pub fn create_dir_all(path: str) Result[bool, FsError] {
         const at_end: bool = index == length;
         var boundary: bool = at_end;
         if (!at_end) {
-            const piece: String = path[index:index + 1].to_string();
+            const piece: String = path[index:index + 1];
             boundary = piece.as_str() == "/" || piece.as_str() == "\\";
         }
         if (boundary) {
-            const prefix: String = path[0:index].to_string();
+            const prefix: String = path[0:index];
             const text = prefix.as_str();
             // Skip roots and drive prefixes (`/`, `C:`).
             if (!text.ends_with(":") && !is_dir(text)) {

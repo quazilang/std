@@ -19,7 +19,7 @@ pub struct Path {
 pub type PathBuf = Path;
 
 fn is_separator(text: str, index: usize) bool {
-    const piece: String = text[index:index + 1].to_string();
+    const piece: String = text[index:index + 1];
     if (piece.as_str() == "/") { ret true; }
     @cfg(target_os = "windows") {
         if (piece.as_str() == "\\") { ret true; }
@@ -32,7 +32,7 @@ fn is_separator(text: str, index: usize) bool {
 fn drive_length(text: str) usize {
     @cfg(target_os = "windows") {
         if (path.unc_length(text) > 0) { ret path.unc_length(text); }
-        if (text.len() >= 2 && text[1:2].as_str() == ":") { ret 2; }
+        if (text.len() >= 2 && text.view(1, 2) == ":") { ret 2; }
     }
     0
 }
@@ -94,10 +94,10 @@ impl Path {
             const file: String = name.unwrap();
             const file_text = file.as_str();
             var dot: usize = file_text.len();
-            for (dot > 0 && file_text[dot - 1:dot].as_str() != ".") { dot = dot - 1; }
+            for (dot > 0 && file_text.view(dot - 1, dot) != ".") { dot = dot - 1; }
             if (dot > 1) { stem_end = text.len() - (file_text.len() - dot + 1); }
         }
-        var result: String = text[0:stem_end].to_string();
+        var result: String = text[0:stem_end];
         if (!extension.is_empty()) {
             result.push_str(".");
             result.push_str(extension);
@@ -145,7 +145,7 @@ impl Path {
         const end: usize = path.trimmed_end(text);
         const start: usize = path.last_component_start(text, end);
         if (start == end) { ret None; }
-        const name: String = text[start:end].to_string();
+        const name: String = text[start:end];
         if (name.as_str() == ".." || name.as_str() == ".") { ret None; }
         Some(name)
     }
@@ -160,9 +160,9 @@ impl Path {
         var cut: usize = start;
         const floor: usize = path.drive_length(text) + 1;
         for (cut > floor && path.is_separator(text, cut - 1)) { cut = cut - 1; }
-        if (cut == 1 && start == 1 && path.is_separator(text, 0)) { ret Some(Path { text: text[0:1].to_string() }); }
-        if (cut < floor && start > path.drive_length(text)) { ret Some(Path { text: text[0:start].to_string() }); }
-        Some(Path { text: text[0:cut].to_string() })
+        if (cut == 1 && start == 1 && path.is_separator(text, 0)) { ret Some(Path { text: text[0:1] }); }
+        if (cut < floor && start > path.drive_length(text)) { ret Some(Path { text: text[0:start] }); }
+        Some(Path { text: text[0:cut] })
     }
 
     // The file name after its last `.`; none for `.hidden` or no dot.
@@ -172,9 +172,9 @@ impl Path {
         const name: String = name_option.unwrap();
         const text = name.as_str();
         var dot: usize = text.len();
-        for (dot > 0 && text[dot - 1:dot].as_str() != ".") { dot = dot - 1; }
+        for (dot > 0 && text.view(dot - 1, dot) != ".") { dot = dot - 1; }
         if (dot <= 1) { ret None; }
-        Some(text[dot:text.len()].to_string())
+        Some(text[dot:text.len()])
     }
 
     // The file name without its extension.
@@ -184,9 +184,9 @@ impl Path {
         const name: String = name_option.unwrap();
         const text = name.as_str();
         var dot: usize = text.len();
-        for (dot > 0 && text[dot - 1:dot].as_str() != ".") { dot = dot - 1; }
+        for (dot > 0 && text.view(dot - 1, dot) != ".") { dot = dot - 1; }
         if (dot <= 1) { ret Some(String.from(text)); }
-        Some(text[0:dot - 1].to_string())
+        Some(text[0:dot - 1])
     }
 
     // Components between separators, skipping empty ones and `.`; a root
@@ -197,10 +197,10 @@ impl Path {
         var index: usize = 0;
         if (self.is_absolute()) {
             const root_end: usize = path.drive_length(text) + 1;
-            parts.push(text[0:root_end].to_string());
+            parts.push(text[0:root_end]);
             index = root_end;
         } else if (path.drive_length(text) > 0) {
-            parts.push(text[0:2].to_string());
+            parts.push(text[0:2]);
             index = 2;
         }
         const length: usize = text.len();
@@ -208,7 +208,7 @@ impl Path {
             var end: usize = index;
             for (end < length && !path.is_separator(text, end)) { end = end + 1; }
             if (end > index) {
-                const piece: String = text[index:end].to_string();
+                const piece: String = text[index:end];
                 if (piece.as_str() != ".") { parts.push(piece); }
             }
             index = end + 1;
@@ -223,9 +223,9 @@ impl Path {
         const source = self.text.as_str();
         const rooted: bool = self.is_absolute();
         var index: usize = path.drive_length(source);
-        var prefix: String = String.from(source[0:index].as_str());
+        var prefix: String = source[0:index];
         if (rooted && index < source.len()) {
-            prefix.push_str(source[index:index + 1].as_str());
+            prefix.push_str(source.view(index, index + 1));
             index = index + 1;
         }
         var kept: Array[String] = Array.new();
@@ -235,7 +235,7 @@ impl Path {
             var end: usize = index;
             for (end < length && !path.is_separator(source, end)) { end = end + 1; }
             if (end > index) {
-                const piece: String = source[index:end].to_string();
+                const piece: String = source[index:end];
                 if (piece.as_str() == "..") {
                     if (depth > 0) {
                         const last: usize = kept.len() - 1;
@@ -270,7 +270,7 @@ fn native(text: str) String {
     var out: String = String.new();
     var i: usize = 0;
     for (i < text.len()) {
-        if (text[i:i + 1] == "/") { out.push_str(separator()); } else { out.push_str(text[i:i + 1]); }
+        if (text.view(i, i + 1) == "/") { out.push_str(separator()); } else { out.push_str(text.view(i, i + 1)); }
         i += 1;
     }
     out
