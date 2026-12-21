@@ -8,6 +8,7 @@ bad frees fail the check. Pass the valgrind executable, for example from
 `nix shell nixpkgs#valgrind`."""
 
 import argparse
+import os
 import shutil
 import subprocess
 import tempfile
@@ -26,8 +27,12 @@ def main():
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns("build", ".quazi", "__pycache__"))
         with (copy / "quazi.toml").open("a") as manifest:
             manifest.write('\n[target.x86_64-linux.link]\nlibc = true\n')
+        # The copy is the standard library of this build (as in check_tls.py):
+        # its own `std.*` imports and std-only rules such as safe
+        # `@intrinsic` wrappers apply to it, not to the original checkout.
+        environment = dict(os.environ, QZ_STD_PATH=str(copy))
         test = subprocess.run([str(args.qz.resolve()), "test", "--no-color"], cwd=copy, text=True,
-                              capture_output=True, timeout=3600)
+                              capture_output=True, timeout=3600, env=environment)
         assert test.returncode == 0, test.stdout[-2000:] + test.stderr[-2000:]
         runners = sorted(path for path in (copy / "build" / "tests").iterdir() if path.is_file())
         assert runners, "no test runners were built"
