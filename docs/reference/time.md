@@ -6,8 +6,9 @@ std.time — monotonic durations and instants, UTC wall-clock time.
 is opaque and values from separate system boots are incomparable.
 `SystemTime` is POSIX wall-clock time (Unix seconds, leap seconds not
 counted) limited to years 0001-9999; `DateTime` is its proleptic-Gregorian
-UTC calendar form. Named time zones are not supported; RFC 3339 parsing
-accepts numeric UTC offsets and normalizes to UTC.
+UTC calendar form. Named time zones (IANA TZif data) are in
+`std.timezone`; RFC 3339 parsing here accepts numeric UTC offsets and
+normalizes to UTC.
 
 ## Contents
 
@@ -162,22 +163,6 @@ pub struct Instant { /* internal fields */ }
 
 A point on the monotonic clock, for measuring elapsed time; it never
 goes backwards and has no relation to the calendar.
-
-### `Instant.now`
-
-```quazi
-pub fn now() Result[Instant, TimeError]
-```
-
-The current monotonic time.
-
-### `Instant.now`
-
-```quazi
-pub fn now() Result[Instant, TimeError]
-```
-
-The current monotonic time.
 
 ### `Instant.now`
 
@@ -343,22 +328,6 @@ pub fn unix_epoch() SystemTime
 ```
 
 1970-01-01T00:00:00Z.
-
-### `SystemTime.now`
-
-```quazi
-pub fn now() Result[SystemTime, TimeError]
-```
-
-The current wall-clock time (it can jump when the clock is set).
-
-### `SystemTime.now`
-
-```quazi
-pub fn now() Result[SystemTime, TimeError]
-```
-
-The current wall-clock time (it can jump when the clock is set).
 
 ### `SystemTime.now`
 

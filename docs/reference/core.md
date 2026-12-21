@@ -237,7 +237,8 @@ Compares `n` bytes: negative, zero or positive like C `memcmp`.
 pub fn strlen(s: str) usize
 ```
 
-Returns byte length of null-terminated C string. str is valid UTF-8 here.
+The UTF-8 byte length of `s`: its stored length (D-030); it does not scan
+for a NUL byte, and `s` need not be NUL-terminated.
 
 ### `str_concat`
 

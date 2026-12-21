@@ -127,7 +127,8 @@ pub unsafe fn memcmp(a: *u8, b: *u8, n: usize) i32;
 
 // ── String ───────────────────────────────────────────────────────────────────
 
-// Returns byte length of null-terminated C string. str is valid UTF-8 here.
+// The UTF-8 byte length of `s`: its stored length (D-030); it does not scan
+// for a NUL byte, and `s` need not be NUL-terminated.
 @intrinsic("quazi.strlen")
 pub fn strlen(s: str) usize;
 
